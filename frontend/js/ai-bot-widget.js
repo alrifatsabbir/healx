@@ -1,9 +1,9 @@
 import { CONFIG, getAppPath } from './config.js';
 
 /**
- * HealiiX Clinical Triage Bot Widget (v2.5)
- * Default English Interface with Bilingual (English & বাংলা) Intelligence.
- * Fast, non-blocking responses, unified Medical Bot branding, and complete markdown rendering.
+ * HealiiX Clinical Triage Bot Widget (v3.0 - Expert Minimalist Edition)
+ * Clean, distraction-free conversational UI inspired by world-class AI design.
+ * Bilingual (English & বাংলা) intelligence, streamlined empty state, and modern message bubbles.
  */
 class HealiixAiBotWidget {
     constructor() {
@@ -59,19 +59,19 @@ class HealiixAiBotWidget {
                 @keyframes aiBotFadeSlide {
                     0% {
                         opacity: 0;
-                        transform: translateY(8px) scale(0.98);
+                        transform: translateY(6px);
                     }
                     100% {
                         opacity: 1;
-                        transform: translateY(0) scale(1);
+                        transform: translateY(0);
                     }
                 }
                 .ai-msg-enter {
-                    animation: aiBotFadeSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                    animation: aiBotFadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
                 }
                 @keyframes aiPulseDot {
                     0%, 100% { opacity: 0.3; transform: scale(0.85); }
-                    50% { opacity: 1; transform: scale(1.2); }
+                    50% { opacity: 1; transform: scale(1.15); }
                 }
                 .ai-typing-dot-1 { animation: aiPulseDot 1.1s infinite ease-in-out; }
                 .ai-typing-dot-2 { animation: aiPulseDot 1.1s infinite ease-in-out 0.2s; }
@@ -89,8 +89,8 @@ class HealiixAiBotWidget {
                     font-weight: 700;
                     padding: 0.5rem 0.875rem;
                     border-radius: 9999px;
-                    border: 1px solid rgba(74, 222, 128, 0.25);
-                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+                    border: 1px solid rgba(14, 146, 127, 0.35);
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
                     transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                                 transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                                 max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
@@ -118,13 +118,13 @@ class HealiixAiBotWidget {
                 }
 
                 #ai-bot-messages::-webkit-scrollbar {
-                    width: 5px;
+                    width: 4px;
                 }
                 #ai-bot-messages::-webkit-scrollbar-track {
                     background: transparent;
                 }
                 #ai-bot-messages::-webkit-scrollbar-thumb {
-                    background-color: #cbe4db;
+                    background-color: #d1e5dd;
                     border-radius: 9999px;
                 }
                 #ai-bot-messages::-webkit-scrollbar-thumb:hover {
@@ -135,87 +135,79 @@ class HealiixAiBotWidget {
             <!-- Floating Launcher Button -->
             <div id="ai-bot-launcher" class="flex items-center gap-2.5 group">
                 <span id="ai-bot-label-pill">
-                    <span class="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse flex-shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#34d399] animate-pulse flex-shrink-0"></span>
                     <span>HealiiX Triage BOT</span>
                 </span>
-                <button type="button" id="ai-bot-toggle-btn" class="relative w-14 h-14 rounded-full bg-[#4ade80] hover:bg-[#3cd070] text-[#082c2a] flex items-center justify-center shadow-[0_10px_30px_rgba(74,222,128,0.45)] hover:scale-105 active:scale-95 transition-all cursor-pointer border-0 flex-shrink-0" aria-label="Open HealiiX Triage BOT">
-                    <svg id="bot-icon-open" class="w-7 h-7 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" id="ai-bot-toggle-btn" class="relative w-14 h-14 rounded-full bg-[#0E927F] hover:bg-[#087866] text-white flex items-center justify-center shadow-[0_10px_30px_rgba(14,146,127,0.45)] hover:scale-105 active:scale-95 transition-all cursor-pointer border-0 flex-shrink-0" aria-label="Open HealiiX Triage BOT">
+                    <svg id="bot-icon-open" class="w-6 h-6 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         ${this.botSvgPath}
                     </svg>
-                    <svg id="bot-icon-close" class="w-6 h-6 hidden transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg id="bot-icon-close" class="w-5 h-5 hidden transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
                 </button>
             </div>
 
-            <!-- Chat Window Panel (Default English) with Smooth Blossom Transition -->
-            <div id="ai-bot-panel" class="bot-hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-24px)] sm:w-[430px] max-w-[430px] h-[calc(100vh-60px)] sm:h-[620px] max-h-[660px] bg-[#fbfdfc] rounded-[24px] sm:rounded-[28px] shadow-[0_25px_65px_-12px_rgba(8,44,42,0.32),0_0_0_1px_rgba(14,146,127,0.18)] overflow-hidden flex flex-col z-50 origin-bottom-right">
+            <!-- Chat Window Panel (Sleek, Minimal, Non-Cluttered Design) -->
+            <div id="ai-bot-panel" class="bot-hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-24px)] sm:w-[410px] max-w-[410px] h-[calc(100vh-64px)] sm:h-[600px] max-h-[640px] bg-[#FAFCFB] rounded-[24px] sm:rounded-[28px] shadow-[0_24px_60px_-10px_rgba(4,22,20,0.32),0_0_0_1px_rgba(14,146,127,0.18)] overflow-hidden flex flex-col z-50 origin-bottom-right border border-white/60">
                 
                 <!-- Custom Confirmation Modal for Clear Conversation -->
                 <div id="ai-bot-confirm-modal" class="hidden absolute inset-0 z-50 bg-[#082C2A]/75 backdrop-blur-xs flex items-center justify-center p-5 transition-all">
-                    <div class="bg-white rounded-2xl p-6 shadow-2xl border border-[#cbe4db] max-w-[310px] w-full text-center space-y-4 animate-scale-in">
-                        <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 border border-red-100 flex items-center justify-center mx-auto text-xl shadow-xs">
-                            <svg class="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="bg-white rounded-2xl p-6 shadow-2xl border border-[#cbe4db] max-w-[300px] w-full text-center space-y-4 animate-scale-in">
+                        <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-500 border border-red-100 flex items-center justify-center mx-auto text-lg shadow-2xs">
+                            <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                <line x1="10" y1="11" x2="10" y2="17"></line>
-                                <line x1="14" y1="11" x2="14" y2="17"></line>
                             </svg>
                         </div>
                         <div class="space-y-1">
-                            <h4 class="font-extrabold text-[#082C2A] text-base">Clear Conversation?</h4>
-                            <p class="text-xs text-[#526a65] leading-relaxed">
+                            <h4 class="font-extrabold text-[#082C2A] text-sm">Clear Conversation?</h4>
+                            <p class="text-[11px] text-[#526a65] leading-relaxed">
                                 This will erase your current symptom triage history and reset the assistant.
                             </p>
                         </div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="button" id="ai-bot-confirm-cancel" class="py-2.5 px-3 rounded-xl border border-[#d2e2dc] bg-[#f8fbf9] hover:bg-[#eaf4f0] text-[#082C2A] text-xs font-bold transition-all cursor-pointer">
+                            <button type="button" id="ai-bot-confirm-cancel" class="py-2 px-3 rounded-xl border border-[#d2e2dc] bg-[#f8fbf9] hover:bg-[#eaf4f0] text-[#082C2A] text-xs font-bold transition-all cursor-pointer">
                                 Cancel
                             </button>
-                            <button type="button" id="ai-bot-confirm-delete" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold shadow-md transition-all cursor-pointer">
-                                Clear Chat
+                            <button type="button" id="ai-bot-confirm-delete" class="py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer">
+                                Clear
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Inner Header with Matching Bot Identity -->
-                <div class="bg-gradient-to-r from-[#041b19] via-[#082c2a] to-[#0a3532] text-white px-4 sm:px-5 py-3.5 flex items-center justify-between border-b border-white/10 flex-shrink-0 relative overflow-hidden">
-                    <div class="absolute -right-6 -top-6 w-28 h-28 bg-[#4ade80]/10 rounded-full blur-2xl pointer-events-none"></div>
-
-                    <div class="flex items-center gap-3 relative z-10">
-                        <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0e927f] to-[#082c2a] text-[#4ade80] flex items-center justify-center shadow-inner border border-[#4ade80]/30 flex-shrink-0">
-                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Sleek Minimal Header -->
+                <div class="bg-[#082C2A] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 flex-shrink-0 relative">
+                    <div class="flex items-center gap-2.5">
+                        <div class="relative w-8 h-8 rounded-xl bg-gradient-to-tr from-[#082C2A] to-[#0E927F] text-[#34D399] flex items-center justify-center border border-white/15 flex-shrink-0 shadow-2xs">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 ${this.botSvgPath}
                             </svg>
-                            <span class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-80"></span>
-                                <span class="relative inline-flex rounded-full h-3 w-3 bg-[#4ade80] border-2 border-[#082c2a]"></span>
+                            <span class="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#34D399] border-2 border-[#082C2A]"></span>
                             </span>
                         </div>
                         
                         <div>
-                            <div class="flex items-center gap-2">
-                                <h3 class="font-extrabold text-[14px] text-white tracking-tight leading-tight">HealiiX Triage BOT</h3>
-                                <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#4ade80]/15 text-[#4ade80] border border-[#4ade80]/30">CLINICAL AI</span>
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="font-bold text-[13px] text-white tracking-tight leading-none">HealiiX Assistant</h3>
+                                <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-[#86E2CB]">AI</span>
                             </div>
-                            <p class="text-[11px] text-[#8cead3] font-medium leading-none mt-1 flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#4ade80]"></span>
-                                <span>Online • Symptom Assessment & Care</span>
-                            </p>
+                            <p class="text-[10px] text-[#89AAA1] font-medium leading-none mt-1">Clinical Triage &bull; 24/7 Active</p>
                         </div>
                     </div>
                     
-                    <div class="flex items-center gap-1 relative z-10">
-                        <button type="button" id="ai-bot-clear-btn" title="Clear conversation history" class="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer" aria-label="Clear chat">
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="ai-bot-clear-btn" title="Reset chat" class="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-all cursor-pointer" aria-label="Clear chat">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                             </svg>
                         </button>
-                        <button type="button" id="ai-bot-close-btn" title="Minimize chat" class="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer" aria-label="Close chat">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <button type="button" id="ai-bot-close-btn" title="Minimize" class="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-all cursor-pointer" aria-label="Close chat">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
@@ -223,113 +215,84 @@ class HealiixAiBotWidget {
                     </div>
                 </div>
 
-                <!-- Emergency Safety Notice Strip -->
-                <div class="bg-[#fef2f2] border-b border-[#fee2e2] px-4 py-1.5 flex items-center justify-between text-[11px] text-[#991b1b] flex-shrink-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="animate-pulse">🚨</span>
-                        <span>In life-threatening medical emergencies, dial <strong>999</strong> immediately</span>
-                    </div>
-                    <a href="tel:999" class="font-extrabold text-[#b91c1c] hover:underline flex items-center gap-0.5">
-                        Call 999 ↗
-                    </a>
+                <!-- Slim Discreet Emergency Notice -->
+                <div class="bg-[#FFF8F8] border-b border-[#FEE2E2] px-4 py-1.5 flex items-center justify-between text-[11px] text-[#991B1B] flex-shrink-0">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                        Emergency? Call <strong>999</strong> immediately
+                    </span>
+                    <a href="tel:999" class="font-bold text-red-700 hover:underline text-[10.5px]">Dial 999 &rarr;</a>
                 </div>
 
                 <!-- Messages Stream Area -->
-                <div id="ai-bot-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f8faf9] text-xs sm:text-[13px] leading-relaxed scroll-smooth">
-                    <!-- Welcome Card (Default English) -->
-                    <div id="ai-bot-welcome-card" class="bg-gradient-to-b from-[#eaf4f0] to-[#edf7f3] border border-[#cbe4db] rounded-2xl p-4 text-[#082c2a] space-y-3 shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-[#082c2a] text-[#4ade80] flex items-center justify-center flex-shrink-0 shadow-xs">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    ${this.botSvgPath}
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="font-extrabold text-[13px] text-[#082c2a] leading-tight">Welcome to HealiiX Triage BOT</h4>
-                                <p class="text-[11px] text-[#4a6b63] font-medium leading-tight mt-0.5">24/7 AI-powered Clinical Companion</p>
-                            </div>
+                <div id="ai-bot-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F9FBFA] text-xs sm:text-[13px] leading-relaxed scroll-smooth">
+                    <!-- Clean, Minimal Welcome State (No heavy data walls or bulky cards) -->
+                    <div id="ai-bot-welcome-card" class="py-6 px-2 flex flex-col items-center text-center space-y-3 select-none">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#082C2A] to-[#0E927F] text-[#34D399] flex items-center justify-center shadow-xs border border-white/40 mb-1">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                ${this.botSvgPath}
+                            </svg>
                         </div>
 
-                        <p class="text-[#2d4d45] leading-relaxed text-xs">
-                            Describe your symptoms in <strong>English</strong> or <strong>বাংলা</strong>. Our clinical AI evaluates urgency, provides immediate care advice, and connects you with verified specialist doctors.
+                        <h4 class="font-extrabold text-[15px] text-[#082C2A] tracking-tight">How can I help you today?</h4>
+                        <p class="text-xs text-[#527068] max-w-[270px] leading-relaxed">
+                            Describe symptoms or ask clinical questions in <strong>English</strong> or <strong>বাংলা</strong>.
                         </p>
 
-                        <div class="grid grid-cols-3 gap-1.5 pt-1 text-[10px] font-bold text-[#0e927f]">
-                            <div class="bg-white/80 rounded-xl p-2 text-center border border-[#d6eae2] shadow-2xs">
-                                <span class="block text-sm mb-0.5">⚡</span>
-                                <span>Instant Triage</span>
-                            </div>
-                            <div class="bg-white/80 rounded-xl p-2 text-center border border-[#d6eae2] shadow-2xs">
-                                <span class="block text-sm mb-0.5">🛡️</span>
-                                <span>Private & Secure</span>
-                            </div>
-                            <div class="bg-white/80 rounded-xl p-2 text-center border border-[#d6eae2] shadow-2xs">
-                                <span class="block text-sm mb-0.5">👨‍⚕️</span>
-                                <span>Doctor Matching</span>
-                            </div>
-                        </div>
-
-                        <div class="pt-2 border-t border-[#c5ddd3]/80">
-                            <p class="text-[10px] font-extrabold text-[#0e927f] uppercase tracking-wider mb-2">
-                                Popular Symptoms & Quick Start:
-                            </p>
-                            <div class="grid grid-cols-2 gap-1.5" id="ai-bot-suggestions-chips">
-                                <button type="button" class="ai-chip text-left text-[11px] font-semibold bg-white hover:bg-[#dcfce7] active:bg-[#bbf7d0] text-[#082c2a] px-2.5 py-2 rounded-xl border border-[#cbe4db] hover:border-[#0e927f] transition-all cursor-pointer shadow-2xs" data-text="I have severe migraine and headache, which doctor should I see?">
-                                    🤕 Migraine & Headache
+                        <!-- Minimal Prompt Chips -->
+                        <div class="w-full pt-3 space-y-2" id="ai-bot-suggestions-chips">
+                            <p class="text-[10px] uppercase font-bold tracking-wider text-[#82A299]">Suggested Inquiries</p>
+                            <div class="flex flex-wrap justify-center gap-1.5">
+                                <button type="button" class="ai-chip text-[11px] font-semibold bg-white hover:bg-[#EDF7F4] hover:text-[#0E927F] text-[#082C2A] px-3 py-1.5 rounded-full border border-[#D5E5DF] hover:border-[#0E927F] transition-all cursor-pointer shadow-2xs active:scale-95" data-text="I have severe migraine and headache, which doctor should I see?">
+                                    Migraine &amp; Headache
                                 </button>
-                                <button type="button" class="ai-chip text-left text-[11px] font-semibold bg-white hover:bg-[#dcfce7] active:bg-[#bbf7d0] text-[#082c2a] px-2.5 py-2 rounded-xl border border-[#cbe4db] hover:border-[#0e927f] transition-all cursor-pointer shadow-2xs" data-text="I feel mild chest tightness and discomfort, what should I do?">
-                                    🫀 Chest Pain & Tightness
+                                <button type="button" class="ai-chip text-[11px] font-semibold bg-white hover:bg-[#EDF7F4] hover:text-[#0E927F] text-[#082C2A] px-3 py-1.5 rounded-full border border-[#D5E5DF] hover:border-[#0E927F] transition-all cursor-pointer shadow-2xs active:scale-95" data-text="I feel mild chest tightness and discomfort, what should I do?">
+                                    Chest Discomfort
                                 </button>
-                                <button type="button" class="ai-chip text-left text-[11px] font-semibold bg-white hover:bg-[#dcfce7] active:bg-[#bbf7d0] text-[#082c2a] px-2.5 py-2 rounded-xl border border-[#cbe4db] hover:border-[#0e927f] transition-all cursor-pointer shadow-2xs" data-text="Looking for guidance on child fever and cold symptoms">
-                                    👶 Child Fever & Cold
+                                <button type="button" class="ai-chip text-[11px] font-semibold bg-white hover:bg-[#EDF7F4] hover:text-[#0E927F] text-[#082C2A] px-3 py-1.5 rounded-full border border-[#D5E5DF] hover:border-[#0E927F] transition-all cursor-pointer shadow-2xs active:scale-95" data-text="Looking for guidance on child fever and cold symptoms">
+                                    Child Fever &amp; Cold
                                 </button>
-                                <button type="button" class="ai-chip text-left text-[11px] font-semibold bg-white hover:bg-[#dcfce7] active:bg-[#bbf7d0] text-[#082c2a] px-2.5 py-2 rounded-xl border border-[#cbe4db] hover:border-[#0e927f] transition-all cursor-pointer shadow-2xs" data-text="I have severe lower back pain and difficulty sitting">
-                                    🦴 Back & Joint Pain
-                                </button>
-                                <button type="button" class="ai-chip text-left text-[11px] font-semibold bg-white hover:bg-[#dcfce7] active:bg-[#bbf7d0] text-[#082c2a] px-2.5 py-2 rounded-xl border border-[#cbe4db] hover:border-[#0e927f] transition-all cursor-pointer shadow-2xs" data-text="How to relieve severe stomach gas and indigestion?">
-                                    🍽️ Acidity & Stomach Gas
-                                </button>
-                                <button type="button" class="ai-chip text-left text-[11px] font-semibold bg-white hover:bg-[#dcfce7] active:bg-[#bbf7d0] text-[#082c2a] px-2.5 py-2 rounded-xl border border-[#cbe4db] hover:border-[#0e927f] transition-all cursor-pointer shadow-2xs" data-text="I have red itchy skin rashes and allergies">
-                                    🧴 Skin Allergy & Rash
+                                <button type="button" class="ai-chip text-[11px] font-semibold bg-white hover:bg-[#EDF7F4] hover:text-[#0E927F] text-[#082C2A] px-3 py-1.5 rounded-full border border-[#D5E5DF] hover:border-[#0E927F] transition-all cursor-pointer shadow-2xs active:scale-95" data-text="I have severe lower back pain and difficulty sitting">
+                                    Back &amp; Joint Pain
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Render History Messages -->
-                    <div id="ai-bot-history-container" class="space-y-4"></div>
+                    <!-- History Messages Container -->
+                    <div id="ai-bot-history-container" class="space-y-3.5"></div>
 
-                    <!-- Typing Indicator -->
-                    <div id="ai-bot-typing" class="hidden items-start gap-2.5 text-xs text-[#526a65] py-2 transition-all">
-                        <div class="w-8 h-8 rounded-xl bg-[#082c2a] text-[#4ade80] border border-[#0e927f]/30 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 shadow-xs animate-pulse">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Sleek Typing Indicator -->
+                    <div id="ai-bot-typing" class="hidden items-start gap-2.5 text-xs text-[#526a65] py-1 transition-all">
+                        <div class="w-6 h-6 rounded-lg bg-[#082C2A] text-[#34D399] flex items-center justify-center text-xs flex-shrink-0 mt-0.5 shadow-2xs">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 ${this.botSvgPath}
                             </svg>
                         </div>
-                        <div class="bg-white border border-[#cbe4db] px-4 py-2.5 rounded-2xl rounded-tl-none shadow-xs flex items-center gap-2.5">
-                            <div class="flex items-center gap-1.5 py-0.5">
-                                <span class="w-2 h-2 rounded-full bg-[#0e927f] ai-typing-dot-1"></span>
-                                <span class="w-2 h-2 rounded-full bg-[#0e927f] ai-typing-dot-2"></span>
-                                <span class="w-2 h-2 rounded-full bg-[#0e927f] ai-typing-dot-3"></span>
+                        <div class="bg-white border border-[#DCE8E3] px-3 py-2 rounded-2xl rounded-tl-none shadow-2xs flex items-center gap-2">
+                            <div class="flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0E927F] ai-typing-dot-1"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0E927F] ai-typing-dot-2"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0E927F] ai-typing-dot-3"></span>
                             </div>
-                            <span class="text-[11px] font-semibold text-[#082c2a]">Analyzing symptoms & clinical guidelines...</span>
+                            <span class="text-[11px] font-medium text-[#4D6C65]">Reviewing symptoms...</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Input Footer -->
-                <div class="p-3.5 bg-white border-t border-[#d5e7df] flex-shrink-0">
-                    <form id="ai-bot-form" class="flex items-center gap-2">
-                        <input type="text" id="ai-bot-input" placeholder="Describe symptoms (English / বাংলা)..." autocomplete="off" class="flex-1 bg-[#f0f6f3] border border-[#c5ddd3] focus:border-[#0e927f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0e927f]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#082c2a] placeholder-[#8aa89f] transition-all">
-                        <button type="submit" id="ai-bot-send-btn" class="w-11 h-11 rounded-2xl bg-[#082c2a] hover:bg-[#0c3e3a] active:scale-95 text-[#4ade80] flex items-center justify-center shadow-sm transition-all cursor-pointer flex-shrink-0 disabled:opacity-40" aria-label="Send message">
-                            <svg class="w-5 h-5 -rotate-45 ml-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Input Footer (Floating Pill Dock) -->
+                <div class="p-3 bg-white border-t border-[#E5EFEA] flex-shrink-0">
+                    <form id="ai-bot-form" class="flex items-center gap-2 bg-[#F1F6F3] border border-[#D5E3DD] focus-within:border-[#0E927F] focus-within:bg-white rounded-full px-3.5 py-1 transition-all shadow-2xs">
+                        <input type="text" id="ai-bot-input" placeholder="Ask a health question (English / বাংলা)..." autocomplete="off" class="flex-1 bg-transparent border-0 focus:outline-none text-xs sm:text-[13px] text-[#082C2A] placeholder-[#8BA49C] py-2">
+                        <button type="submit" id="ai-bot-send-btn" class="w-8 h-8 rounded-full bg-[#0E927F] hover:bg-[#087866] active:scale-95 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer flex-shrink-0 disabled:opacity-40" aria-label="Send message">
+                            <svg class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
                         </button>
                     </form>
-                    <p class="text-[10px] text-[#718b83] text-center mt-2 font-medium">
-                        🛡️ Preliminary AI triage only. For life-threatening emergencies, call <strong>999</strong> immediately.
+                    <p class="text-[10px] text-[#869E96] text-center mt-1.5 font-normal">
+                        Preliminary AI triage guidance &bull; Not a substitute for in-person diagnosis
                     </p>
                 </div>
             </div>
@@ -350,7 +313,7 @@ class HealiixAiBotWidget {
         closeBtn?.addEventListener('click', () => this.close());
         clearBtn?.addEventListener('click', () => this.clearChat());
 
-        // Custom Delete Confirmation Pop-up Events
+        // Confirmation Pop-up Events
         const confirmModal = document.getElementById('ai-bot-confirm-modal');
         const confirmCancel = document.getElementById('ai-bot-confirm-cancel');
         const confirmDelete = document.getElementById('ai-bot-confirm-delete');
@@ -482,7 +445,7 @@ class HealiixAiBotWidget {
             if (msg.sender === 'user') {
                 return `
                     <div class="flex justify-end">
-                        <div class="max-w-[85%] bg-gradient-to-r from-[#082c2a] to-[#0c403d] text-white px-4 py-2.5 rounded-2xl rounded-tr-xs shadow-xs text-xs sm:text-[13px] leading-relaxed break-words border border-[#0e927f]/20">
+                        <div class="max-w-[82%] bg-[#082C2A] text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs shadow-2xs text-xs sm:text-[13px] leading-relaxed break-words font-medium">
                             ${this.escapeHtml(msg.text)}
                         </div>
                     </div>
@@ -490,13 +453,13 @@ class HealiixAiBotWidget {
             } else {
                 return `
                     <div class="flex items-start gap-2.5 ${isLatestBot ? 'ai-msg-enter' : ''}">
-                        <div class="w-8 h-8 rounded-xl bg-[#082c2a] text-[#4ade80] border border-[#0e927f]/30 flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 shadow-xs">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <div class="w-6 h-6 rounded-lg bg-[#082C2A] text-[#34D399] flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 shadow-2xs">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 ${this.botSvgPath}
                             </svg>
                         </div>
-                        <div class="max-w-[88%] bg-white border border-[#d2e7df] text-[#082c2a] p-3.5 sm:p-4 rounded-2xl rounded-tl-xs shadow-xs text-xs sm:text-[13px] leading-relaxed break-words space-y-2.5">
-                            <div class="bot-content leading-relaxed">${this.formatMarkdown(msg.text)}</div>
+                        <div class="max-w-[88%] bg-white border border-[#DCE8E3] text-[#082C2A] p-3 sm:p-3.5 rounded-2xl rounded-tl-xs shadow-2xs text-xs sm:text-[13px] leading-relaxed break-words space-y-2.5">
+                            <div class="bot-content leading-relaxed text-[#123B39]">${this.formatMarkdown(msg.text)}</div>
                             ${this.renderFilterCta(msg)}
                             ${this.renderDoctorCards(msg.doctors)}
                         </div>
@@ -511,23 +474,17 @@ class HealiixAiBotWidget {
     renderFilterCta(msg) {
         if (!msg || !msg.filterUrl) return '';
         const label = msg.filterLabel || msg.filterLabelBn || 'Find Verified Specialists';
-        const specialty = msg.suggestedSpecialty ? `<span class="text-[10px] text-[#4ade80] block font-semibold">${msg.suggestedSpecialty}</span>` : '';
         return `
-            <div class="pt-2.5 mt-2.5 border-t border-[#d5e7df]">
-                <a href="${getAppPath(msg.filterUrl)}" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-[#082c2a] to-[#0e4e46] hover:from-[#0c3e3a] hover:to-[#126359] text-white flex items-center justify-between text-xs font-bold shadow-xs hover:shadow-md transition-all group no-underline border border-[#0e927f]/40">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sm">
-                            🩺
-                        </div>
-                        <div class="text-left">
-                            <span class="block text-xs font-extrabold text-white">${label}</span>
-                            ${specialty}
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1 text-[#4ade80] font-bold text-xs group-hover:translate-x-1 transition-transform">
-                        <span>View Specialists</span>
+            <div class="pt-1.5">
+                <a href="${getAppPath(msg.filterUrl)}" class="w-full py-2 px-3 rounded-xl bg-[#082C2A] hover:bg-[#0E927F] text-white flex items-center justify-between text-xs font-bold shadow-2xs transition-all group no-underline">
+                    <span class="flex items-center gap-1.5 truncate">
+                        <span class="text-xs">🩺</span>
+                        <span class="truncate">${label}</span>
+                    </span>
+                    <span class="text-[#34D399] group-hover:text-white transition-colors flex items-center gap-1 text-[11px] font-bold flex-shrink-0">
+                        <span>Directory</span>
                         <span>&rarr;</span>
-                    </div>
+                    </span>
                 </a>
             </div>
         `;
@@ -536,27 +493,27 @@ class HealiixAiBotWidget {
     renderDoctorCards(doctors = []) {
         if (!doctors || doctors.length === 0) return '';
         return `
-            <div class="pt-2.5 border-t border-[#e2ece7] mt-3">
-                <span class="text-[10px] uppercase tracking-wider font-extrabold text-[#0e927f] block mb-2 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#0e927f]"></span>
-                    <span>Verified Specialists on HealiiX:</span>
+            <div class="pt-2 border-t border-[#EAEFEA] space-y-1.5">
+                <span class="text-[10px] uppercase tracking-wider font-extrabold text-[#0E927F] block">
+                    Recommended Specialists:
                 </span>
-                <div class="space-y-2">
+                <div class="space-y-1.5">
                     ${doctors.map(d => {
+                        const initial = d.name ? d.name.charAt(0) : 'D';
                         const avatarHtml = d.avatar
-                            ? `<img src="${d.avatar}" alt="${d.name}" class="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-[#0e927f]/30">`
-                            : `<div class="w-8 h-8 rounded-full bg-[#082c2a] text-[#4ade80] text-xs font-bold flex items-center justify-center flex-shrink-0">${d.name ? d.name.charAt(0) : 'D'}</div>`;
+                            ? `<img src="${d.avatar}" alt="${d.name}" class="w-7 h-7 rounded-full object-cover flex-shrink-0 border border-[#0E927F]/20">`
+                            : `<div class="w-7 h-7 rounded-full bg-[#EDF7F4] text-[#0E927F] text-[11px] font-bold flex items-center justify-center flex-shrink-0">${initial}</div>`;
 
                         return `
-                            <div class="bg-[#f4faf7] border border-[#d5e7df] rounded-xl p-2.5 flex items-center justify-between gap-2.5 hover:border-[#0e927f] transition-all shadow-2xs">
-                                <div class="flex items-center gap-2.5 overflow-hidden">
+                            <div class="bg-[#F8FAF9] border border-[#E1ECE7] rounded-xl p-2 flex items-center justify-between gap-2 hover:border-[#0E927F] transition-all">
+                                <div class="flex items-center gap-2 overflow-hidden min-w-0">
                                     ${avatarHtml}
                                     <div class="truncate">
-                                        <h4 class="font-bold text-xs text-[#082c2a] truncate leading-tight">${d.name}</h4>
-                                        <p class="text-[10px] text-[#526a65] truncate font-medium">${d.specialty} • ${d.fee}</p>
+                                        <h5 class="font-bold text-xs text-[#082C2A] truncate leading-tight">${d.name}</h5>
+                                        <p class="text-[10px] text-[#556E68] truncate">${d.specialty} &bull; ${d.fee}</p>
                                     </div>
                                 </div>
-                                <a href="${getAppPath(d.profileUrl || 'find-doctors.html')}" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#4ade80] hover:bg-[#3cd070] text-[#082c2a] text-[10px] font-black flex-shrink-0 transition-all shadow-2xs flex items-center gap-1">
+                                <a href="${getAppPath(d.profileUrl || 'find-doctors.html')}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#0E927F] hover:bg-[#087866] text-white text-[10px] font-bold flex-shrink-0 transition-all flex items-center gap-0.5 whitespace-nowrap shadow-2xs">
                                     <span>Book</span>
                                     <span>&rarr;</span>
                                 </a>
@@ -580,7 +537,6 @@ class HealiixAiBotWidget {
         this.setLoading(true);
 
         try {
-            // Send to Bot Service directly without artificial delays
             const res = await this.callBotApi(text);
             const reply = res.reply || 'Thank you for reaching out. Please feel free to ask any health questions.';
             const doctors = res.matchingDoctors || [];
@@ -707,7 +663,7 @@ class HealiixAiBotWidget {
         // Bullet points (• or - or *)
         html = html.replace(/^[•\-\*]\s+(.*?)$/gm, '<li class="ml-4 list-disc text-[#284942] my-0.5">$1</li>');
         
-        // Preserves all line breaks cleanly without eating or truncating text
+        // Preserves all line breaks cleanly
         html = html.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
 
         return html;

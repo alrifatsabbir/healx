@@ -21,6 +21,13 @@
     <meta name="twitter:description" content="Find the right doctor for you with HealiiX, an online doctor directory and appointment booking platform built around better">
     <title>HealiiX | Find Care That Fits Your Life</title>
     <link rel="icon" href="./assets/images/icon.png" type="image/png">
+    <!-- PWA Web App Manifest & Mobile Platform Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HealiiX">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,7 +106,7 @@
 
     <main>
         <!-- Hero Section -->
-        <section class="relative w-full h-screen min-h-[640px] rounded-b-[24px] overflow-hidden flex flex-col justify-between px-6 sm:px-12 lg:px-16 pt-24 pb-8 bg-[#082C2A]" id="hero-carousel">
+        <section class="relative w-full h-[112dvh] min-h-[640px] rounded-b-[24px] overflow-hidden flex flex-col justify-between px-6 sm:px-12 lg:px-16 pt-24 pb-8 bg-[#082C2A]" id="hero-carousel">
             
             <!-- Full Bleed Photo Background with Vignette -->
             <div class="absolute inset-0 w-full h-full pointer-events-none z-0">
@@ -514,7 +521,7 @@
                     <span class="quote-mark font-bold text-6xl sm:text-7xl leading-none text-[#b3d8cb] block mb-4" aria-hidden="true">“</span>
                     <blockquote class="font-semibold text-xl sm:text-2xl lg:text-[27px] leading-snug tracking-tight text-[#082c2a] my-4 sm:my-6">HealiiX made finding a specialist feel simple. I knew exactly what to expect, the consultation fees, and visiting hours before I stepped out the door.</blockquote>
                     <p class="story-person text-sm font-bold text-[#082c2a] mb-8">Maliha Chowdhury <span class="block text-[#8b9b97] font-normal text-xs mt-1">Verified HealiiX Patient</span></p>
-                    <a class="button button-primary inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full font-bold text-sm bg-[#0e927f] text-white shadow-[0_4px_14px_rgba(14,146,127,0.25)] hover:bg-[#087866] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(14,146,127,0.35)] transition-all" href="#find-care">Find your doctor <span aria-hidden="true">↗</span></a>
+                    <a class="button button-primary inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl  font-bold text-sm bg-[#92F07F] text-[#082C29] shadow-[0_4px_14px_rgba(14,146,127,0.25)] hover:bg-[#92F07A] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(14,146,127,0.35)] transition-all" href="#find-care">Find your doctor <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
         </section>
@@ -557,13 +564,27 @@
         </section>
 
         <!-- CTA Section -->
-        <section class="cta-section mx-12 mb-6 rounded-3xl py-20 bg-[#082c2a] text-white">
-            <div class="container w-[min(1180px,calc(100%-48px))] mx-auto cta-inner flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <section class="cta-section mx-6 sm:mx-12 mb-24 rounded-3xl py-16 sm:py-24 bg-[#082c2a] text-white">
+            <div class="container w-[min(1180px,calc(100%-48px))] mx-auto cta-inner flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
                 <div>
                     <p class="eyebrow inline-block text-[11.5px] uppercase tracking-[0.18em] font-bold text-[#b6eddd] mb-3">Ready when you are</p>
                     <h2 class="font-extrabold text-3xl sm:text-4xl text-white max-w-[530px] leading-tight">Good care starts with one search.</h2>
+                    <p class="text-xs sm:text-sm text-[#BCD1CB] mt-2 max-w-[460px]">Install HealiiX as a lightweight Web App on your phone or computer for instant offline access and direct doctor appointments.</p>
                 </div>
-                <button class="button button-light px-6 py-3.5 rounded-full font-bold text-sm bg-[#92F07F] text-[#082c2a] hover:bg-[#7fe06a] hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer border-0" data-open-booking type="button">Book an appointment <span aria-hidden="true">↗</span></button>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full md:w-auto">
+                    <button class="button button-light px-6 py-3.5 rounded-xl font-bold text-sm bg-[#92F07F] hover:bg-[#92F07A] text-[#082C2A] hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer border-0 flex items-center justify-center gap-2" data-open-booking type="button">
+                        <span>Book an appointment</span>
+                        <span aria-hidden="true">↗</span>
+                    </button>
+                    <button type="button" data-pwa-install class="px-6 py-3.5 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2.5 backdrop-blur-sm group" title="Download & Install HealiiX Web App">
+                        <svg class="w-4 h-4 text-[#92F07F] group-hover:translate-y-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Install HealiiX</span>
+                    </button>
+                </div>
             </div>
         </section>
     </main>
@@ -788,6 +809,7 @@
 
     <!-- Main JavaScript Logic & Authentication State -->
     <script src="./js/navbar.js"></script>
+    <script src="./js/pwa-install.js" defer></script>
     <script src="./js/main.js"></script>
     <script type="module" src="./js/auth.js"></script>
     <script type="module" src="./js/ai-bot-widget.js"></script>

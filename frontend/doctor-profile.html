@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-[#f8f8f4] text-[#123b39] min-h-screen flex flex-col justify-between antialiased">
 
@@ -784,10 +784,6 @@
                 errorEl.classList.remove('hidden');
             }
         }
-
-        document.querySelector('.menu-toggle')?.addEventListener('click', () => {
-            document.getElementById('primary-nav')?.classList.toggle('hidden');
-        });
 
         loadDoctorProfile();
     </script>

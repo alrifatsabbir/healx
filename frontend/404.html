@@ -7,11 +7,19 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>404 - Page Not Found | HealiiX Health</title>
     <link rel="icon" href="./assets/images/icon.png" type="image/png">
+    <!-- PWA Web App Manifest & Mobile Platform Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#082C2A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HealiiX">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         .radar-pulse-ring {
             animation: radar 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
@@ -158,17 +166,6 @@
                     </svg>
                     <span>Find Doctors Directory</span>
                 </a>
-
-                <button type="button" onclick="window.healiixBot?.openBot ? window.healiixBot.openBot() : document.getElementById('healiix-bot-toggle-btn')?.click();" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#92F07F] text-xs sm:text-sm font-extrabold border border-white/20 backdrop-blur-md shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer hover-lift">
-                    <svg class="w-4 h-4 text-[#92F07F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="10" rx="2"></rect>
-                        <circle cx="12" cy="5" r="2"></circle>
-                        <path d="M12 7v4"></path>
-                        <line x1="8" y1="16" x2="8" y2="16"></line>
-                        <line x1="16" y1="16" x2="16" y2="16"></line>
-                    </svg>
-                    <span>Launch AI Triage Bot</span>
-                </button>
             </div>
 
             <!-- Embedded Live Quick Search directly on 404 page -->
@@ -272,64 +269,11 @@
 
     </main>
 
-    <!-- Standard Site Footer -->
-    <footer class="bg-[#082C2A] text-white pt-16 pb-12 px-6 sm:px-12 mt-auto border-t border-white/10">
-        <div class="max-w-[1320px] mx-auto flex flex-col lg:flex-row justify-between gap-12">
-            
-            <div class="space-y-4 max-w-sm">
-                <a href="index.html" class="inline-block">
-                    <img src="./assets/images/healx-logo-bg-black.png" alt="HealiiX" class="h-10 w-auto object-contain">
-                </a>
-                <p class="text-xs text-[#89AAA1] leading-relaxed">
-                    Connecting verified doctors, clinics, and patients across Bangladesh with transparent fees and real-time appointment booking.
-                </p>
-                <div class="pt-2 text-xs text-[#89AAA1] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#10b981]"></span>
-                    <span>All services operational</span>
-                </div>
-            </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-12 text-sm">
-                
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider">PATIENTS</h4>
-                    <ul class="space-y-2 text-xs text-[#89AAA1]">
-                        <li><a href="find-doctors.html" class="hover:text-white transition-colors">Find a Doctor</a></li>
-                        <li><a href="categories.html" class="hover:text-white transition-colors">Specialties</a></li>
-                        <li><a href="index.html#how-it-works" class="hover:text-white transition-colors">How it works</a></li>
-                        <li><a href="faq.html" class="hover:text-white transition-colors">FAQ</a></li>
-                    </ul>
-                </div>
-
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider">COMPANY</h4>
-                    <ul class="space-y-2 text-xs text-[#89AAA1]">
-                        <li><a href="about.html" class="hover:text-white transition-colors">About HealiiX</a></li>
-                        <li><a href="sign-up.html" class="hover:text-white transition-colors">For doctors</a></li>
-                        <li><a href="contact.html" class="hover:text-white transition-colors">Contact & Support</a></li>
-                    </ul>
-                </div>
-
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider">LEGAL</h4>
-                    <ul class="space-y-2 text-xs text-[#89AAA1]">
-                        <li><a href="privacy-policy.html" class="hover:text-white transition-colors">Privacy Policy</a></li>
-                        <li><a href="terms-and-conditions.html" class="hover:text-white transition-colors">Terms of Service</a></li>
-                        <li><a href="security-policy.html" class="hover:text-white transition-colors">Security</a></li>
-                    </ul>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="max-w-[1320px] mx-auto border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between gap-4 text-xs text-[#6B9187]">
-            <span>© 2026 HealiiX Health Inc. Better care, together.</span>
-            <span>All credentials verified with authorized medical boards.</span>
-        </div>
-    </footer>
 
     <!-- Scripts -->
     <script src="./js/navbar.js"></script>
+    <script src="./js/pwa-install.js" defer></script>
     <script type="module" src="./js/auth.js"></script>
     <script type="module" src="./js/ai-bot-widget.js"></script>
 </body>

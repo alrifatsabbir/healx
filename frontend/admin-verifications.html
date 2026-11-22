@@ -227,7 +227,7 @@
                 container.innerHTML = `
                     <div class="py-16 px-4 text-center flex flex-col items-center justify-center">
                         <div class="w-14 h-14 rounded-2xl bg-[#edf5f1] text-[#0e927f] flex items-center justify-center text-xl mb-3">
-                            âœ“
+                            ${currentStatusFilter === 'approved' ? '✓' : (currentStatusFilter === 'rejected' ? '✗' : '⟳')}     
                         </div>
                         <h4 class="text-sm font-black text-[#082c2a]">${labels[currentStatusFilter] || 'No records'}</h4>
                         <p class="text-xs text-[#6c8680] mt-1">Select another filter tab or clear search terms to view other applicants.</p>

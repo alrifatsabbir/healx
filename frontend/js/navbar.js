@@ -174,16 +174,26 @@
 
         // Mobile Menu Drawer Handler
         if (mobileMenuToggle && mobileMenuPanel) {
-            mobileMenuToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const willOpen = mobileMenuPanel.classList.contains('hidden');
-                mobileMenuPanel.classList.toggle('hidden', !willOpen);
-                if (menuIconOpen && menuIconClose) {
-                    menuIconOpen.classList.toggle('hidden', willOpen);
-                    menuIconClose.classList.toggle('hidden', !willOpen);
+            const toggleMenu = (e) => {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                const isCurrentlyHidden = mobileMenuPanel.classList.contains('hidden');
+                if (isCurrentlyHidden) {
+                    mobileMenuPanel.classList.remove('hidden');
+                    menuIconOpen?.classList.add('hidden');
+                    menuIconClose?.classList.remove('hidden');
+                } else {
+                    mobileMenuPanel.classList.add('hidden');
+                    menuIconOpen?.classList.remove('hidden');
+                    menuIconClose?.classList.add('hidden');
                 }
                 updateNavbarScroll();
-            });
+            };
+
+            // Bind explicitly to prevent duplicate event collisions
+            mobileMenuToggle.onclick = toggleMenu;
 
             // Close when clicking outside of the mobile menu
             document.addEventListener('click', (e) => {

@@ -1,0 +1,65 @@
+{
+  "name": "HealiiX - Clinical Healthcare & Doctor Appointments",
+  "short_name": "HealiiX",
+  "description": "Find verified BMDC doctors, compare transparent consultation fees, and access 24/7 clinical AI triage across Bangladesh.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "healiix-pwa-app",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
+  "background_color": "#082C2A",
+  "theme_color": "#082C2A",
+  "orientation": "portrait-primary",
+  "lang": "en-US",
+  "dir": "ltr",
+  "categories": ["medical", "health", "lifestyle", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Find Doctors",
+      "short_name": "Doctors",
+      "description": "Search verified specialists across 64 districts",
+      "url": "./find-doctors.html",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Medical Specialties",
+      "short_name": "Specialties",
+      "description": "Browse 19 clinical healthcare departments",
+      "url": "./categories.html",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "AI Triage BOT",
+      "short_name": "Triage BOT",
+      "description": "Launch 24/7 symptom assessment & care guidance",
+      "url": "./index.html?bot=open",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -20,11 +20,19 @@
     <meta name="twitter:description" content="Find the right doctor for you with HealiiX, an online doctor directory and appointment booking platform built around better">
     <title>Contact Us | HealiiX Healthcare Platform</title>
     <link rel="icon" href="./assets/images/icon.png" type="image/png">
+    <!-- PWA Web App Manifest & Mobile Platform Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#082C2A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HealiiX">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-[#f8f8f4] text-[#123b39] antialiased">
         <!-- Header & Navigation with Morphing Scroll Animation -->
@@ -98,7 +106,7 @@
 
     <main>
         <!-- 1. TOP IMMERSIVE COVER HERO (45-50% Viewport Cover with contact.avif & dark scrim for navbar legibility) -->
-        <section class="relative w-full h-[450px] sm:h-[490px] lg:h-[520px] flex flex-col justify-between overflow-hidden bg-[#06201e]">
+        <section class="relative w-full min-h-[480px] sm:h-[490px] lg:h-[520px] flex flex-col justify-between overflow-hidden bg-[#06201e]">
             <!-- Full Bleed Cover Background Image -->
             <img src="./assets/images/contact.avif" alt="Contact HealiiX Support" class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.92]">
             
@@ -123,12 +131,12 @@
             </div>
 
             <!-- Bottom Sub-bar with Key Help Metrics -->
-            <div class="relative z-10 pb-16 sm:pb-20 flex items-center justify-center gap-4 sm:gap-8 text-xs text-[#9bbdad] font-semibold">
-                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F]"></span> 24/7 Helpline Active</span>
-                <span class="text-white/20">&bull;</span>
-                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F]"></span> 2-4 Hr Response Time</span>
-                <span class="text-white/20">&bull;</span>
-                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F]"></span> Dhaka Campus HQ</span>
+            <div class="relative z-10 pb-16 sm:pb-20 flex flex-wrap items-center justify-center gap-2 sm:gap-8 text-[11px] sm:text-xs text-[#9bbdad] font-semibold px-4">
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap bg-white/5 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none border border-white/10 sm:border-0"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F] flex-shrink-0"></span> 24/7 Helpline Active</span>
+                <span class="hidden sm:inline text-white/20">&bull;</span>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap bg-white/5 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none border border-white/10 sm:border-0"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F] flex-shrink-0"></span> 2-4 Hr Response Time</span>
+                <span class="hidden sm:inline text-white/20">&bull;</span>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap bg-white/5 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none border border-white/10 sm:border-0"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F] flex-shrink-0"></span> Dhaka Campus HQ</span>
             </div>
         </section>
 
@@ -405,14 +413,9 @@
                 submitBtn.innerHTML = '<span>Send Message</span> <span>↗</span>';
             }
         });
-
-        const menuToggle = document.querySelector('.menu-toggle');
-        const primaryNav = document.getElementById('primary-nav');
-        menuToggle?.addEventListener('click', () => {
-            primaryNav.classList.toggle('hidden');
-        });
     </script>
     <script src="./js/navbar.js"></script>
+    <script src="./js/pwa-install.js" defer></script>
     <script type="module" src="./js/auth.js"></script>
     <script type="module" src="./js/ai-bot-widget.js"></script>
 </body>

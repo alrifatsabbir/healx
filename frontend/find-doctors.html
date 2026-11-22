@@ -20,11 +20,19 @@
     <meta name="twitter:description" content="Find the right doctor for you with HealiiX, an online doctor directory and appointment booking platform built around better">
     <title>Find Doctors | HealiiX Healthcare Directory</title>
     <link rel="icon" href="./assets/images/icon.png" type="image/png">
+    <!-- PWA Web App Manifest & Mobile Platform Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#082C2A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HealiiX">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-[#f8f8f4] text-[#123b39] antialiased">
     <!-- Header & Navigation with Morphing Scroll Animation -->
@@ -98,7 +106,7 @@
 
     <main>
         <!-- 1. TOP IMMERSIVE COVER HERO (45-50% Viewport Cover with find-doctors.jpg & dark scrim for navbar legibility) -->
-        <section class="relative w-full h-[450px] sm:h-[500px] lg:h-[540px] flex flex-col justify-between overflow-hidden bg-[#06201e]">
+        <section class="relative w-full min-h-[480px] sm:h-[500px] lg:h-[540px] flex flex-col justify-between overflow-hidden bg-[#06201e]">
             <!-- Full Bleed Cover Background Image -->
             <img src="./assets/images/find-doctors.jpg" alt="HealiiX Doctors Cover" class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.95]">
             
@@ -123,12 +131,12 @@
             </div>
 
             <!-- Bottom Sub-bar with Key Metrics -->
-            <div class="relative z-10 pb-16 sm:pb-20 flex items-center justify-center gap-4 sm:gap-8 text-xs text-[#9bbdad] font-semibold">
-                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F]"></span> 150+ Specialists</span>
-                <span class="text-white/20">&bull;</span>
-                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F]"></span> 64 Districts Active</span>
-                <span class="text-white/20">&bull;</span>
-                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F]"></span> Zero Booking Fees</span>
+            <div class="relative z-10 pb-16 sm:pb-20 flex flex-wrap items-center justify-center gap-2 sm:gap-8 text-[11px] sm:text-xs text-[#9bbdad] font-semibold px-4">
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap bg-white/5 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none border border-white/10 sm:border-0"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F] flex-shrink-0"></span> 150+ Specialists</span>
+                <span class="hidden sm:inline text-white/20">&bull;</span>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap bg-white/5 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none border border-white/10 sm:border-0"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F] flex-shrink-0"></span> 64 Districts Active</span>
+                <span class="hidden sm:inline text-white/20">&bull;</span>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap bg-white/5 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-full sm:rounded-none border border-white/10 sm:border-0"><span class="w-1.5 h-1.5 rounded-full bg-[#92F07F] flex-shrink-0"></span> Zero Booking Fees</span>
             </div>
         </section>
 
@@ -926,7 +934,7 @@
 
                     <!-- Action Row: View Profile CTA & Consultation Fee -->
                     <div class="pt-4 px-1 flex items-center justify-between gap-3 border-t border-[#E5EBE8] mt-3">
-                        <a href="${profileUrl}" target="_blank" class="flex-1 py-2.5 px-4 bg-[#082C2A] hover:bg-[#0E927F] active:scale-[0.98] text-white text-xs font-bold rounded-xl transition-all text-center flex items-center justify-center gap-1 shadow-2xs">
+                        <a href="${profileUrl}" target="_blank" class="flex-1 py-2.5 px-4 bg-[#92F07F] hover:bg-[#92F07A] active:scale-[0.98] text-xs font-bold rounded-xl transition-all text-center flex items-center justify-center gap-1 shadow-2xs text-[#082C2A]">
                             <span>View Profile</span>
                             <span class="text-[11px]">→</span>
                         </a>
@@ -1201,23 +1209,11 @@
             }
         });
 
-        // Mobile Nav Hamburger
-        const menuToggle = document.getElementById('mobile-menu-toggle');
-        const mobilePanel = document.getElementById('mobile-menu-panel');
-        const iconOpen = document.getElementById('menu-icon-open');
-        const iconClose = document.getElementById('menu-icon-close');
-        menuToggle?.addEventListener('click', () => {
-            const isClosed = mobilePanel?.classList.toggle('hidden');
-            if (iconOpen && iconClose) {
-                iconOpen.classList.toggle('hidden', !isClosed);
-                iconClose.classList.toggle('hidden', isClosed);
-            }
-        });
-
         // Initial Load
         fetchDoctors();
     </script>
     <script src="./js/navbar.js"></script>
+    <script src="./js/pwa-install.js" defer></script>
     <script type="module" src="./js/auth.js"></script>
     <script type="module" src="./js/ai-bot-widget.js"></script>
 </body>
