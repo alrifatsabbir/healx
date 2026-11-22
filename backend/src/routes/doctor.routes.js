@@ -7,6 +7,12 @@ import { compressAndUploadToWebP } from '../utils/imageCompressor.js';
 
 const doctor = new Hono();
 
+// Defensive helper: Escape user input for safe RegExp usage (SEC-12 Fix)
+function escapeRegex(str) {
+    if (!str) return '';
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // GET /api/doctors - Search & filter doctors
 doctor.get('/', async (c) => {
     try {
@@ -25,9 +31,9 @@ doctor.get('/', async (c) => {
         // Public directory ONLY exposes verified doctors
         const filter = { isVerified: true, verificationStatus: 'approved' };
 
-        // Free-text search on name, specialty, or degrees
+        // Free-text search on name, specialty, or degrees (SEC-12 ReDoS Protected)
         if (q && q.trim()) {
-            const regex = new RegExp(q.trim(), 'i');
+            const regex = new RegExp(escapeRegex(q.trim()), 'i');
             filter.$or = [
                 { name: regex },
                 { specialty: regex },
@@ -39,15 +45,15 @@ doctor.get('/', async (c) => {
 
         // Exact/partial specialty filter
         if (specialty && specialty.trim()) {
-            filter.specialty = new RegExp(specialty.trim(), 'i');
+            filter.specialty = new RegExp(escapeRegex(specialty.trim()), 'i');
         }
 
         // District / City filter inside chambers
         if (district && district.trim()) {
-            filter['chambers.district'] = new RegExp(district.trim(), 'i');
+            filter['chambers.district'] = new RegExp(escapeRegex(district.trim()), 'i');
         }
         if (city && city.trim()) {
-            filter['chambers.city'] = new RegExp(city.trim(), 'i');
+            filter['chambers.city'] = new RegExp(escapeRegex(city.trim()), 'i');
         }
 
         // Fee range filter
@@ -232,7 +238,17 @@ doctor.put('/:id', requireAuth, async (c) => {
             return c.json({ success: false, message: 'Unauthorized to update this profile.' }, 403);
         }
 
-        Object.assign(doc, body);
+        // SEC-05 Fix: Whitelist editable fields strictly to prevent self-verification / rating tampering
+        const allowedFields = [
+            'name', 'designation', 'currentWorkplace', 'specialty',
+            'subSpecialties', 'degrees', 'experienceYears', 'about',
+            'chambers', 'phone', 'photoUrl'
+        ];
+        allowedFields.forEach((field) => {
+            if (body[field] !== undefined) {
+                doc[field] = body[field];
+            }
+        });
         await doc.save();
 
         return c.json({

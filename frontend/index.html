@@ -572,10 +572,10 @@
                     <p class="text-xs sm:text-sm text-[#BCD1CB] mt-2 max-w-[460px]">Install HealiiX as a lightweight Web App on your phone or computer for instant offline access and direct doctor appointments.</p>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full md:w-auto">
-                    <button class="button button-light px-6 py-3.5 rounded-xl font-bold text-sm bg-[#92F07F] hover:bg-[#92F07A] text-[#082C2A] hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer border-0 flex items-center justify-center gap-2" data-open-booking type="button">
+                    <a href="find-doctors.html" class="button button-light px-6 py-3.5 rounded-xl font-bold text-sm bg-[#92F07F] hover:bg-[#92F07A] text-[#082C2A] hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer border-0 flex items-center justify-center gap-2">
                         <span>Book an appointment</span>
                         <span aria-hidden="true">↗</span>
-                    </button>
+                    </a>
                     <button type="button" data-pwa-install class="px-6 py-3.5 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-white/40 hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2.5 backdrop-blur-sm group" title="Download & Install HealiiX Web App">
                         <svg class="w-4 h-4 text-[#92F07F] group-hover:translate-y-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -645,168 +645,6 @@
         </div>
     </footer>
 
-    <!-- Appointment Booking Modal -->
-    <div class="modal-backdrop fixed inset-0 bg-[#03201d]/75 backdrop-blur-sm hidden items-center justify-center p-4 z-[100] overflow-y-auto" id="booking-modal">
-        <div class="modal-card booking-modal relative bg-[#f8fbf8] text-[#082c2a] w-full max-w-[520px] rounded-3xl p-6 sm:p-10 shadow-[0_20px_45px_rgba(6,37,33,0.16)] animate-scale-up max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="booking-title">
-            <button class="modal-close absolute right-5 top-5 bg-[#edf2ee] text-[#6d7f7b] hover:text-[#082c2a] hover:bg-[#dce7e2] w-9 h-9 rounded-full flex items-center justify-center text-xl transition-all cursor-pointer border-0" type="button" aria-label="Close dialog">×</button>
-            <p class="eyebrow inline-block text-[11.5px] uppercase tracking-[0.18em] font-bold text-[#0e927f] mb-2">Instant Scheduling</p>
-            <h2 id="booking-title" class="font-extrabold text-2xl sm:text-3xl text-[#082c2a] mb-2 tracking-tight">Book an appointment</h2>
-            <p class="modal-subtitle text-[#6d7f7b] text-sm mb-6 leading-relaxed">Choose your preferred doctor, time, and consultation format.</p>
-            
-            <form id="booking-form" class="flex flex-col gap-4">
-                <label class="block text-xs font-bold text-[#082c2a]">
-                    <span class="block mb-1.5">Selected Doctor</span>
-                    <select id="booking-doctor-select" required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                        <option value="">Select a doctor...</option>
-                    </select>
-                </label>
-
-                <div class="form-grid-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <label class="block text-xs font-bold text-[#082c2a]">
-                        <span class="block mb-1.5">Preferred Date</span>
-                        <input type="date" id="booking-date" required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                    </label>
-                    <label class="block text-xs font-bold text-[#082c2a]">
-                        <span class="block mb-1.5">Time Slot</span>
-                        <select id="booking-slot" required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                            <option value="Morning (10:00 AM - 12:00 PM)">Morning (10:00 AM)</option>
-                            <option value="Afternoon (03:00 PM - 05:00 PM)">Afternoon (03:00 PM)</option>
-                            <option value="Evening (05:30 PM - 07:30 PM)" selected>Evening (05:30 PM)</option>
-                            <option value="Night (08:00 PM - 09:30 PM)">Night (08:00 PM)</option>
-                        </select>
-                    </label>
-                </div>
-
-                <label class="block text-xs font-bold text-[#082c2a]">
-                    <span class="block mb-1.5">Consultation Type</span>
-                    <div class="radio-pill-group flex gap-2.5 mt-1">
-                        <label class="flex-1 font-semibold text-xs border-[1.5px] border-[#d7dfdb] bg-white py-2.5 px-3 rounded-lg cursor-pointer text-center transition-all hover:bg-slate-50 flex items-center justify-center gap-1.5">
-                            <input type="radio" name="consultation-type" value="Chamber Visit" checked class="accent-[#0e927f]">
-                            <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-[#0e927f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg> In-Person Chamber</span>
-                        </label>
-                        <label class="flex-1 font-semibold text-xs border-[1.5px] border-[#d7dfdb] bg-white py-2.5 px-3 rounded-lg cursor-pointer text-center transition-all hover:bg-slate-50 flex items-center justify-center gap-1.5">
-                            <input type="radio" name="consultation-type" value="Video Consultation" class="accent-[#0e927f]">
-                            <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-[#0e927f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg> Online Video</span>
-                        </label>
-                    </div>
-                </label>
-
-                <div class="form-grid-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <label class="block text-xs font-bold text-[#082c2a]">
-                        <span class="block mb-1.5">Patient Full Name</span>
-                        <input type="text" id="patient-name" placeholder="e.g. Tanvir Hasan" required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                    </label>
-                    <label class="block text-xs font-bold text-[#082c2a]">
-                        <span class="block mb-1.5">Phone Number</span>
-                        <input type="tel" id="patient-phone" placeholder="e.g. 01700-000000" required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                    </label>
-                </div>
-
-                <button class="button button-primary mt-2 px-6 py-3.5 rounded-full font-bold text-sm bg-[#0e927f] text-white shadow-md hover:bg-[#087866] hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border-0" type="submit">
-                    Confirm Appointment <span aria-hidden="true">↗</span>
-                </button>
-            </form>
-
-            <div class="form-success-card bg-[#eef8f5] border-[1.5px] border-[#c3e7dc] rounded-2xl p-6 text-center mt-3" id="form-success" hidden>
-                <div class="success-badge inline-grid place-items-center w-12 h-12 rounded-full bg-[#0e927f] text-white text-2xl mb-3.5">✓</div>
-                <h3 class="font-bold text-xl text-[#082c2a] mb-2">Appointment Confirmed!</h3>
-                <p class="text-[#49635d] text-sm mb-3">We've registered your appointment slot with <strong id="success-doctor-name" class="text-[#082c2a]">the doctor</strong>.</p>
-                <p class="text-sm mb-4">Booking Reference: <span class="booking-ref inline-block bg-white border border-dashed border-[#0e927f] text-[#087866] px-3 py-1 rounded font-mono font-bold text-sm" id="success-booking-ref">HLX-78249</span></p>
-                <p class="text-xs text-[#6b827c] mb-5">A confirmation SMS and appointment pass have been sent to your phone number.</p>
-                <button class="button button-primary button-small px-5 py-2 rounded-full font-bold text-xs bg-[#0e927f] text-white hover:bg-[#087866] transition-all cursor-pointer border-0" type="button" id="booking-done-btn">Done</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Doctor Profile Modal -->
-    <div class="modal-backdrop fixed inset-0 bg-[#03201d]/75 backdrop-blur-sm hidden items-center justify-center p-4 z-[100] overflow-y-auto" id="profile-modal">
-        <div class="modal-card doctor-profile-modal relative bg-[#f8fbf8] text-[#082c2a] w-full max-w-[640px] rounded-3xl p-6 sm:p-10 shadow-[0_20px_45px_rgba(6,37,33,0.16)] animate-scale-up max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="profile-doc-name">
-            <button class="modal-close absolute right-5 top-5 bg-[#edf2ee] text-[#6d7f7b] hover:text-[#082c2a] hover:bg-[#dce7e2] w-9 h-9 rounded-full flex items-center justify-center text-xl transition-all cursor-pointer border-0" type="button" aria-label="Close dialog">×</button>
-            <div class="doc-modal-header flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5 mb-6 pb-5 border-b border-[#d7dfdb]">
-                <img id="profile-doc-img" src="" alt="Doctor" class="doc-modal-avatar w-24 h-24 rounded-full object-cover border-4 border-[#dcefe9] flex-shrink-0">
-                <div class="doc-modal-info flex-1">
-                    <h2 id="profile-doc-name" class="font-extrabold text-2xl text-[#082c2a] mb-1 flex items-center justify-center sm:justify-start gap-2">Doctor Name <span class="verified w-4 h-4 rounded-full bg-[#0e927f] text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">✓</span></h2>
-                    <p class="doc-modal-specialty text-[#0e927f] font-bold text-sm mb-1.5" id="profile-doc-specialty">Specialty</p>
-                    <p class="doc-modal-degree text-[#6d7f7b] text-xs" id="profile-doc-degree">Degrees</p>
-                </div>
-            </div>
-
-            <div class="doc-details-grid grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6 bg-white p-4 sm:p-5 rounded-2xl border border-[#e7eee9]">
-                <div class="doc-detail-item">
-                    <span class="block text-[#81948e] text-[11px] font-bold uppercase tracking-wider mb-1">Chamber / Hospital</span>
-                    <strong id="profile-doc-hospital" class="text-[#082c2a] text-sm font-semibold">Hospital</strong>
-                </div>
-                <div class="doc-detail-item">
-                    <span class="block text-[#81948e] text-[11px] font-bold uppercase tracking-wider mb-1">Location</span>
-                    <strong id="profile-doc-location" class="text-[#082c2a] text-sm font-semibold">City</strong>
-                </div>
-                <div class="doc-detail-item">
-                    <span class="block text-[#81948e] text-[11px] font-bold uppercase tracking-wider mb-1">Visiting Hours</span>
-                    <strong id="profile-doc-hours" class="text-[#082c2a] text-sm font-semibold">Time</strong>
-                </div>
-                <div class="doc-detail-item">
-                    <span class="block text-[#81948e] text-[11px] font-bold uppercase tracking-wider mb-1">Consultation Fee</span>
-                    <strong id="profile-doc-fee" class="text-[#082c2a] text-sm font-semibold">Fee</strong>
-                </div>
-                <div class="doc-detail-item">
-                    <span class="block text-[#81948e] text-[11px] font-bold uppercase tracking-wider mb-1">Experience</span>
-                    <strong id="profile-doc-exp" class="text-[#082c2a] text-sm font-semibold">Years</strong>
-                </div>
-                <div class="doc-detail-item">
-                    <span class="block text-[#81948e] text-[11px] font-bold uppercase tracking-wider mb-1">Patient Rating</span>
-                    <strong id="profile-doc-rating" class="text-[#082c2a] text-sm font-semibold">Rating</strong>
-                </div>
-            </div>
-
-            <p class="doc-about text-[#556c66] text-sm leading-relaxed mb-6" id="profile-doc-about">Doctor description...</p>
-
-            <button class="button button-primary w-full py-3.5 px-6 rounded-full font-bold text-sm bg-[#0e927f] text-white shadow-md hover:bg-[#087866] hover:shadow-lg transition-all cursor-pointer border-0 flex items-center justify-center gap-2" type="button" id="profile-book-btn">
-                Book Appointment With This Doctor <span aria-hidden="true">↗</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Sign In / Auth Modal -->
-    <div class="modal-backdrop fixed inset-0 bg-[#03201d]/75 backdrop-blur-sm hidden items-center justify-center p-4 z-[100] overflow-y-auto" id="auth-modal">
-        <div class="modal-card auth-modal relative bg-[#f8fbf8] text-[#082c2a] w-full max-w-[500px] rounded-3xl p-6 sm:p-10 shadow-[0_20px_45px_rgba(6,37,33,0.16)] animate-scale-up max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-            <button class="modal-close absolute right-5 top-5 bg-[#edf2ee] text-[#6d7f7b] hover:text-[#082c2a] hover:bg-[#dce7e2] w-9 h-9 rounded-full flex items-center justify-center text-xl transition-all cursor-pointer border-0" type="button" aria-label="Close dialog">×</button>
-            
-            <div class="auth-tabs flex border-b-[1.5px] border-[#d7dfdb] mb-6">
-                <button type="button" class="auth-tab active flex-1 py-3 text-center font-bold text-sm sm:text-base text-[#6d7f7b] hover:text-[#082c2a] border-b-2 border-transparent transition-all cursor-pointer bg-transparent -mb-[2px]" data-auth-tab="login">Sign In</button>
-                <button type="button" class="auth-tab flex-1 py-3 text-center font-bold text-sm sm:text-base text-[#6d7f7b] hover:text-[#082c2a] border-b-2 border-transparent transition-all cursor-pointer bg-transparent -mb-[2px]" data-auth-tab="register">Create Account</button>
-            </div>
-
-            <h2 id="auth-title" class="font-extrabold text-2xl sm:text-3xl text-[#082c2a] mb-2 tracking-tight">Welcome to HealiiX</h2>
-            <p class="modal-subtitle text-[#6d7f7b] text-sm mb-5 leading-relaxed">Access your appointments, medical history, and verified doctors.</p>
-
-            <div class="auth-role-toggle flex bg-[#eef3f0] p-1 rounded-xl mb-5">
-                <button type="button" class="auth-role-btn active flex-1 py-2 rounded-lg text-xs font-semibold text-[#6d7f7b] hover:text-[#082c2a] transition-all cursor-pointer bg-transparent border-0" data-role="patient">I'm a Patient</button>
-                <button type="button" class="auth-role-btn flex-1 py-2 rounded-lg text-xs font-semibold text-[#6d7f7b] hover:text-[#082c2a] transition-all cursor-pointer bg-transparent border-0" data-role="doctor">I'm a Doctor</button>
-            </div>
-
-            <form id="auth-form" class="flex flex-col gap-4">
-                <label class="block text-xs font-bold text-[#082c2a]">
-                    <span class="block mb-1.5">Email or Phone Number</span>
-                    <input type="text" placeholder="name@example.com or 017..." required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                </label>
-                <label class="block text-xs font-bold text-[#082c2a]">
-                    <span class="block mb-1.5">Password</span>
-                    <input type="password" placeholder="••••••••" required class="w-full border-[1.5px] border-[#d7dfdb] bg-white rounded-lg px-3.5 py-2.5 text-sm text-[#082c2a] focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
-                </label>
-                <button class="button button-primary mt-2 px-6 py-3.5 rounded-full font-bold text-sm bg-[#0e927f] text-white shadow-md hover:bg-[#087866] hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border-0" type="submit" id="auth-submit-btn">
-                    Sign In <span aria-hidden="true">↗</span>
-                </button>
-            </form>
-
-            <div class="form-success-card bg-[#eef8f5] border-[1.5px] border-[#c3e7dc] rounded-2xl p-6 text-center mt-3" id="auth-success" hidden>
-                <div class="success-badge inline-grid place-items-center w-12 h-12 rounded-full bg-[#0e927f] text-white text-2xl mb-3.5">✓</div>
-                <h3 class="font-bold text-xl text-[#082c2a] mb-2">Welcome back!</h3>
-                <p id="auth-success-msg" class="text-[#49635d] text-sm mb-4">You have successfully signed in.</p>
-                <button class="button button-primary button-small px-5 py-2 rounded-full font-bold text-xs bg-[#0e927f] text-white hover:bg-[#087866] transition-all cursor-pointer border-0" type="button" id="auth-done-btn">Continue</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Main JavaScript Logic & Authentication State -->
     <script src="./js/navbar.js"></script>
     <script src="./js/pwa-install.js" defer></script>
@@ -826,7 +664,6 @@
             const totEl = document.getElementById('doc-carousel-total') || document.getElementById('carousel-total');
 
             try {
-                // Populate the modal doctor select
                 const res = await api.getDoctors({ limit: 12, sortBy: 'rating' });
                 const doctors = res.doctors || [];
 

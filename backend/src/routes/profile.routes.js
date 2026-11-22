@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import User from '../models/User.js';
 import Doctor from '../models/Doctor.js';
 import Review from '../models/Review.js';
+import Appointment from '../models/Appointment.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -77,17 +78,6 @@ const patientHandler = async (c) => {
         const username = c.req.param('username').toLowerCase().trim();
         const currentUser = c.get('user');
 
-        const isSelf = currentUser && currentUser.role === 'patient' && currentUser.username === username;
-        const isDoctor = currentUser && currentUser.role === 'doctor';
-        const isAdmin = currentUser && currentUser.role === 'admin';
-
-        if (!isSelf && !isDoctor && !isAdmin) {
-            return c.json({
-                success: false,
-                message: 'Confidential Patient Record: Health records can only be accessed by the patient themselves, attending doctors, and platform administrators.',
-            }, 403);
-        }
-
         const user = await User.findOne({ username, role: 'patient' })
             .select('fullName username role avatar phone dateOfBirth gender bloodGroup height weight bloodPressure bloodSugar emergencyContact allergies chronicConditions currentMedications createdAt')
             .lean();
@@ -97,6 +87,25 @@ const patientHandler = async (c) => {
                 success: false,
                 message: `Patient profile @${username} not found.`,
             }, 404);
+        }
+
+        // SEC-14 Fix: Verify legitimate doctor-patient consultation relationship
+        let hasDoctorRelationship = false;
+        if (isDoctor) {
+            const doctorRecord = await Doctor.findOne({ userId: currentUser._id });
+            if (doctorRecord) {
+                hasDoctorRelationship = await Appointment.exists({
+                    doctorId: doctorRecord._id,
+                    $or: [{ patientId: user._id }, { patientEmail: user.email }],
+                });
+            }
+        }
+
+        if (!isSelf && !hasDoctorRelationship && !isAdmin) {
+            return c.json({
+                success: false,
+                message: 'Confidential Patient Record: Health records can only be accessed by the patient themselves, their attending doctors with scheduled appointments, and platform administrators.',
+            }, 403);
         }
 
         return c.json({

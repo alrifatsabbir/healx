@@ -23,9 +23,6 @@ body, button, input, select, textarea {
 ::-webkit-scrollbar-thumb:hover {
     background: #087866;
 }
-.manrope{
-    font-family: 'Manrope';
-}
 
 /* Infinite Marquee - Right to Left 100% Seamless Loop (Zero Blink) */
 @keyframes marquee-scroll {
@@ -303,31 +300,8 @@ a, button, input, select, textarea {
     }
 }
 
-@keyframes float-subtle {
-    0%, 100% {
-        transform: translateY(0px) rotate(0deg);
-    }
-    50% {
-        transform: translateY(-5px) rotate(0.4deg);
-    }
-}
-
-@keyframes float-horizontal {
-    0%, 100% {
-        transform: translateX(0px);
-    }
-    50% {
-        transform: translateX(6px);
-    }
-}
-
 .animate-float {
     animation: float-slow 4s ease-in-out infinite;
-    will-change: transform;
-}
-
-.animate-float-subtle {
-    animation: float-subtle 6s ease-in-out infinite;
     will-change: transform;
 }
 
@@ -336,16 +310,7 @@ a, button, input, select, textarea {
     will-change: transform;
 }
 
-/* 2. Medical Pulse & Heartbeat Keyframes */
-@keyframes pulse-glow {
-    0%, 100% {
-        box-shadow: 0 0 0 0 rgba(14, 146, 127, 0.45);
-    }
-    50% {
-        box-shadow: 0 0 0 14px rgba(14, 146, 127, 0);
-    }
-}
-
+/* 2. Medical Heartbeat Keyframes */
 @keyframes heartbeat {
     0%, 100% {
         transform: scale(1);
@@ -362,10 +327,6 @@ a, button, input, select, textarea {
     70% {
         transform: scale(1);
     }
-}
-
-.animate-pulse-glow {
-    animation: pulse-glow 2.5s infinite;
 }
 
 .animate-heartbeat {
@@ -432,13 +393,6 @@ a, button, input, select, textarea {
     animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Stagger Delay Utility Classes */
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-500 { animation-delay: 500ms; }
-
 /* 4. Interactive Card Elevations & Smooth Hover */
 .hover-lift {
     transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
@@ -451,22 +405,6 @@ a, button, input, select, textarea {
     transform: translateY(-5px);
     box-shadow: 0 16px 32px -8px rgba(8, 44, 42, 0.14),
                 0 6px 14px -4px rgba(8, 44, 42, 0.08);
-}
-
-/* Subtle Shimmer for Highlighting */
-@keyframes shimmer-slide {
-    0% {
-        background-position: -200% 0;
-    }
-    100% {
-        background-position: 200% 0;
-    }
-}
-
-.animate-shimmer {
-    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 100%);
-    background-size: 200% 100%;
-    animation: shimmer-slide 3s infinite;
 }
 
 /* 5. Scroll Reveal Utilities (IntersectionObserver driven) */

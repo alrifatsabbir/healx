@@ -39,7 +39,7 @@ function getTransporter() {
         port:   MAILER_PORT,
         secure: MAILER_SECURE,
         auth:   { user: MAILER_USER, pass: MAILER_PASSWORD },
-        tls:    { rejectUnauthorized: false },
+        tls:    { rejectUnauthorized: process.env.NODE_ENV === 'production' },
         connectionTimeout: 10000,
         greetingTimeout:   6000,
         socketTimeout:     15000,

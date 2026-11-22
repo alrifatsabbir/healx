@@ -21,20 +21,88 @@ import contactRoutes from './routes/contact.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import botRoutes from './routes/bot.routes.js';
+import { requireAuth, requireRole } from './middleware/auth.js';
 
 export const app = new Hono();
 
-// Universal Resilient CORS Middleware (Supports local Live Server, Vercel frontend, and production origins)
+// ============================================================================
+// 1. DEFENSIVE HTTP SECURITY HEADERS (OWASP Recommended)
+// ============================================================================
+app.use('*', async (c, next) => {
+    await next();
+    c.res.headers.set('X-Frame-Options', 'DENY');
+    c.res.headers.set('X-Content-Type-Options', 'nosniff');
+    c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (env.isProduction) {
+        c.res.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+});
+
+// ============================================================================
+// 2. RESILIENT STRICT CORS WHITELIST (SEC-07 Fix)
+// ============================================================================
+const ALLOWED_ORIGIN_SET = new Set([
+    'https://healiix.vercel.app',
+    'https://healiix.alrifatsabbir.me',
+    'http://localhost:5500',
+    'http://127.0.0.1:5500',
+    'http://localhost:5000',
+    'http://127.0.0.1:5000',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    ...(env.ALLOWED_ORIGINS || []),
+].filter(Boolean));
+
 app.use('*', cors({
     origin: (origin) => {
-        // Echo back the request origin so credentials work seamlessly across any frontend host
-        return origin || '*';
+        if (!origin) return 'http://localhost:5500';
+        if (ALLOWED_ORIGIN_SET.has(origin) || origin.endsWith('.vercel.app')) {
+            return origin;
+        }
+        return null; // Reject untrusted origins
     },
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Mail-Bridge-Secret'],
     exposeHeaders: ['Content-Length'],
     credentials: true,
 }));
+
+// ============================================================================
+// 3. IN-MEMORY SLIDING WINDOW RATE LIMITER (SEC-10 Fix)
+// ============================================================================
+const rateLimitStore = new Map();
+function rateLimit({ windowMs = 60000, max = 30, message = 'Too many requests. Please slow down.' }) {
+    return async (c, next) => {
+        const ip = c.req.header('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
+        const key = `${c.req.path}:${ip}`;
+        const now = Date.now();
+        const record = rateLimitStore.get(key) || { count: 0, resetAt: now + windowMs };
+
+        if (now > record.resetAt) {
+            record.count = 0;
+            record.resetAt = now + windowMs;
+        }
+
+        record.count += 1;
+        rateLimitStore.set(key, record);
+
+        if (record.count > max) {
+            c.res.headers.set('Retry-After', String(Math.ceil((record.resetAt - now) / 1000)));
+            return c.json({ success: false, message }, 429);
+        }
+        await next();
+    };
+}
+
+// Rate Limiting sensitive endpoints
+app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 'Too many login attempts. Please try again after 15 minutes.' }));
+app.use('/api/auth/admin-login', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many admin login attempts. Please wait 15 minutes.' }));
+app.use('/api/auth/patient/send-otp', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: 'Too many OTP requests. Please wait 10 minutes.' }));
+app.use('/api/auth/doctor/step-1', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: 'Too many OTP requests. Please wait 10 minutes.' }));
+app.use('/api/auth/forgot-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many password reset requests. Please wait 15 minutes.' }));
+app.use('/api/auth/reset-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many verification attempts. Please wait 15 minutes.' }));
+app.use('/api/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many contact inquiries submitted. Please wait 15 minutes.' }));
 
 // Logger middleware
 app.use('*', async (c, next) => {
@@ -76,8 +144,8 @@ app.get('/', (c) => {
     });
 });
 
-// Diagnostic endpoint to inspect environment
-app.get('/api/diagnostic', async (c) => {
+// Diagnostic endpoint to inspect environment (SEC-08 Fix: Restricted strictly to Administrator)
+app.get('/api/diagnostic', requireAuth, requireRole('admin'), async (c) => {
     const hasUri = !!process.env.MONGODB_URI;
     const uriPrefix = process.env.MONGODB_URI ? process.env.MONGODB_URI.substring(0, 20) + '...' : 'MISSING';
     const hasJwt = !!process.env.JWT_SECRET;
@@ -115,34 +183,6 @@ app.get('/api/diagnostic', async (c) => {
         dbError,
         mailer: mailerInfo,
     });
-});
-
-// Diagnostic email test endpoint to verify SMTP directly on Render
-app.get('/api/test-email', async (c) => {
-    const to = c.req.query('to') || 'alrifat2004@gmail.com';
-    const host = c.req.query('host') || process.env.MAILER_HOST || 'spinosaurus.dnsextra.com';
-    const port = Number(c.req.query('port')) || Number(process.env.MAILER_PORT) || 465;
-    const secure = port === 465;
-    const nodemailer = (await import('nodemailer')).default;
-    
-    const t = nodemailer.createTransport({
-        host: host,
-        port: port,
-        secure: secure,
-        auth: {
-            user: process.env.MAILER_USER || 'dummy@gmail.com',
-            pass: process.env.MAILER_PASSWORD || 'dummy',
-        },
-        connectionTimeout: 5000,
-        tls: { rejectUnauthorized: false },
-    });
-
-    try {
-        await t.verify();
-        return c.json({ success: true, message: `Connected to ${host}:${port}` });
-    } catch (err) {
-        return c.json({ success: false, host, port, error: err.message, code: err.code }, 500);
-    }
 });
 
 app.get('/health', (c) => {

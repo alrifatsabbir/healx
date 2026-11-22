@@ -646,11 +646,23 @@ const server = http.createServer(async (req, res) => {
         }));
     }
 
-    // Chat Endpoint: POST /chat
+    // Chat Endpoint: POST /chat (SEC-13 Fix: Enforce 100 KB max payload size to prevent DoS)
     if (pathname === '/chat' && req.method === 'POST') {
         let bodyStr = '';
-        req.on('data', chunk => { bodyStr += chunk; });
+        const MAX_BODY_BYTES = 100 * 1024; // 100 KB
+        let exceeded = false;
+
+        req.on('data', chunk => {
+            bodyStr += chunk;
+            if (bodyStr.length > MAX_BODY_BYTES) {
+                exceeded = true;
+                res.writeHead(413, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: false, message: 'Payload Too Large: Max request size is 100KB' }));
+                req.destroy();
+            }
+        });
         req.on('end', async () => {
+            if (exceeded) return;
             try {
                 const body = JSON.parse(bodyStr || '{}');
                 const { message, history } = body;

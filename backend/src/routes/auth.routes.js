@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Doctor from '../models/Doctor.js';
 import Otp from '../models/Otp.js';
-import { generateToken, requireAuth } from '../middleware/auth.js';
+import { generateToken, requireAuth, ACTIVE_JWT_SECRET } from '../middleware/auth.js';
 import {
     sendDoctorOtpEmail,
     sendPatientVerificationOtpEmail,
@@ -16,7 +16,12 @@ import {
 import { compressAndUploadToWebP } from '../utils/imageCompressor.js';
 
 const auth = new Hono();
-const JWT_SECRET = process.env.JWT_SECRET || 'healx-secret-fallback-key';
+const JWT_SECRET = ACTIVE_JWT_SECRET;
+
+// Defensive helper: Password complexity enforcement (SEC-17 Fix)
+function isStrongPassword(pw) {
+    return typeof pw === 'string' && pw.length >= 8 && /^(?=.*[A-Za-z])(?=.*\d)/.test(pw);
+}
 
 // --------------------------------------------------------------------------
 // 1. Check Username Availability
@@ -73,9 +78,9 @@ auth.post('/patient/send-otp', async (c) => {
             step1Data: { name, username, email },
         });
 
-        console.log(`[AUTH OTP] ==========================================`);
-        console.log(`[AUTH OTP] Patient Signup OTP for ${email}: ${otpCode}`);
-        console.log(`[AUTH OTP] ==========================================`);
+        if (process.env.NODE_ENV !== 'production') {
+            console.log(`[AUTH OTP DEV ONLY] Dispatched Patient OTP to ${email}`);
+        }
 
         // Dispatch OTP email asynchronously so slow SMTP handshakes never freeze the user UI
         sendPatientVerificationOtpEmail({ to: email, name, otp: otpCode }).catch((err) => {
@@ -118,6 +123,14 @@ auth.post('/patient/signup', async (c) => {
             }, 400);
         }
 
+        // SEC-17 Fix: Password complexity enforcement
+        if (!isStrongPassword(password)) {
+            return c.json({
+                success: false,
+                message: 'Password must be at least 8 characters long and contain both letters and numbers.',
+            }, 400);
+        }
+
         if (password !== confirmPassword) {
             return c.json({
                 success: false,
@@ -135,21 +148,26 @@ auth.post('/patient/signup', async (c) => {
             }, 400);
         }
 
-        // If OTP is supplied, validate it strictly against Otp collection
-        if (otp) {
-            const otpRecord = await Otp.findOne({
-                email: normalizedEmail,
-                otp: String(otp).trim(),
-                purpose: 'patient_signup',
-            });
-            if (!otpRecord) {
-                return c.json({
-                    success: false,
-                    message: 'Invalid or expired verification OTP.',
-                }, 400);
-            }
-            await Otp.deleteMany({ email: normalizedEmail, purpose: 'patient_signup' });
+        // SEC-02 Fix: OTP is MANDATORY to prevent unverified account creation
+        if (!otp || !String(otp).trim()) {
+            return c.json({
+                success: false,
+                message: 'Verification OTP is required to complete registration.',
+            }, 400);
         }
+
+        const otpRecord = await Otp.findOne({
+            email: normalizedEmail,
+            otp: String(otp).trim(),
+            purpose: 'patient_signup',
+        });
+        if (!otpRecord) {
+            return c.json({
+                success: false,
+                message: 'Invalid or expired verification OTP.',
+            }, 400);
+        }
+        await Otp.deleteMany({ email: normalizedEmail, purpose: 'patient_signup' });
 
         // Check uniqueness
         const existing = await User.findOne({
@@ -269,9 +287,9 @@ auth.post('/doctor/step-1', async (c) => {
             },
         });
 
-        console.log(`[AUTH OTP] ==========================================`);
-        console.log(`[AUTH OTP] Doctor Signup OTP for ${normalizedEmail}: ${otpCode}`);
-        console.log(`[AUTH OTP] ==========================================`);
+        if (process.env.NODE_ENV !== 'production') {
+            console.log(`[AUTH OTP DEV ONLY] Dispatched Doctor OTP to ${normalizedEmail}`);
+        }
 
         // Send OTP email asynchronously so slow SMTP handshakes never freeze the user UI
         sendDoctorOtpEmail({
@@ -376,6 +394,14 @@ auth.post('/doctor/step-2', async (c) => {
             return c.json({
                 success: false,
                 message: 'BMDC number, specialty, and password are required for Step 2.',
+            }, 400);
+        }
+
+        // SEC-17 Fix: Password complexity enforcement
+        if (!isStrongPassword(password)) {
+            return c.json({
+                success: false,
+                message: 'Password must be at least 8 characters long and contain both letters and numbers.',
             }, 400);
         }
 
@@ -774,8 +800,13 @@ auth.post('/forgot-password', async (c) => {
             $or: [{ email: identifier }, { username: identifier }],
         });
 
+        // SEC-18 Fix: Generic response to prevent username / account enumeration
         if (!user) {
-            return c.json({ success: false, message: 'No account found with that email or username.' }, 404);
+            return c.json({
+                success: true,
+                message: 'If an account is associated with this email or username, a verification code has been dispatched.',
+                email: identifier.includes('@') ? identifier : undefined,
+            });
         }
 
         const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
@@ -792,12 +823,12 @@ auth.post('/forgot-password', async (c) => {
             name: user.fullName,
             otp: otpCode,
         }).catch((err) => {
-            console.error(`[Mailer Warning] Failed sending password reset OTP to ${user.email}:`, err.message);
+            console.error(`[Mailer Warning] Failed sending password reset OTP:`, err.message);
         });
 
         return c.json({
             success: true,
-            message: `Password reset OTP sent to ${user.email}.`,
+            message: 'If an account is associated with this email or username, a verification code has been dispatched.',
             email: user.email,
         });
     } catch (err) {
@@ -815,6 +846,14 @@ auth.post('/reset-password', async (c) => {
 
         if (!email || !otp || !newPassword) {
             return c.json({ success: false, message: 'Email, OTP, and new password are required.' }, 400);
+        }
+
+        // SEC-17 Fix: Password complexity enforcement
+        if (!isStrongPassword(newPassword)) {
+            return c.json({
+                success: false,
+                message: 'Password must be at least 8 characters long and contain both letters and numbers.',
+            }, 400);
         }
 
         if (confirmPassword !== undefined && newPassword !== confirmPassword) {

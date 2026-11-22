@@ -41,7 +41,7 @@ async function getLocalTransporter() {
             connectionTimeout: 8000,
             greetingTimeout: 5000,
             socketTimeout: 12000,
-            tls: { rejectUnauthorized: false },
+            tls: { rejectUnauthorized: process.env.NODE_ENV === 'production' },
         });
         console.log(`[Mailer] Local SMTP connected to ${process.env.MAILER_HOST}:${process.env.MAILER_PORT}`);
     } else if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {

@@ -1,7 +1,7 @@
 {
   "name": "healiix-backend",
   "version": "1.0.0",
-  "description": "HealiiX Doctor Directory and Telemedicine Backend powered by Hono and MongoDB",
+  "description": "HealiiX Online Doctor Directory and Chamber Appointment Backend powered by Hono and MongoDB",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
@@ -16,8 +16,11 @@
     "healthcare",
     "doctor-directory"
   ],
-  "author": "HealiiX",
-  "license": "ISC",
+  "author": "Al Rifat Sabbir (HealiiX)",
+  "license": "SEE LICENSE IN ../LICENSE.md",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
     "bcryptjs": "^3.0.3",

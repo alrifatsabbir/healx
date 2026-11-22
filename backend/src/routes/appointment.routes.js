@@ -177,9 +177,10 @@ appointment.get('/doctor-appointments', requireAuth, async (c) => {
     }
 });
 
-// PATCH /api/appointments/:id/status - Update booking status
+// PATCH /api/appointments/:id/status - Update booking status (SEC-03 Fix: Strict Ownership & Role Check)
 const handleAppointmentStatus = async (c) => {
     try {
+        const user = c.get('user');
         const id = c.req.param('id');
         const { status, cancelledReason } = await c.req.json();
 
@@ -190,6 +191,36 @@ const handleAppointmentStatus = async (c) => {
         const appt = await Appointment.findById(id);
         if (!appt) {
             return c.json({ success: false, message: 'Appointment not found.' }, 404);
+        }
+
+        // Authorization check
+        const isAdmin = user.role === 'admin';
+        let isDoctor = false;
+        if (user.role === 'doctor') {
+            const doctor = await Doctor.findOne({ userId: user._id });
+            if (doctor && appt.doctorId && appt.doctorId.toString() === doctor._id.toString()) {
+                isDoctor = true;
+            }
+        }
+        const isPatient = (appt.patientId && appt.patientId.toString() === user._id.toString()) ||
+                          (appt.patientEmail && user.email && appt.patientEmail.toLowerCase() === user.email.toLowerCase()) ||
+                          (appt.patientPhone && user.phone && appt.patientPhone === user.phone);
+
+        if (!isAdmin && !isDoctor && !isPatient) {
+            return c.json({
+                success: false,
+                message: 'Forbidden. You are not authorized to update this appointment status.',
+            }, 403);
+        }
+
+        // Patients are only authorized to cancel their appointments
+        if (isPatient && !isDoctor && !isAdmin) {
+            if (status !== 'cancelled') {
+                return c.json({
+                    success: false,
+                    message: 'Patients are only permitted to cancel appointments.',
+                }, 403);
+            }
         }
 
         appt.status = status;

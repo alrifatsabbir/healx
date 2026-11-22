@@ -112,9 +112,8 @@ review.put('/:id', requireAuth, async (c) => {
             return c.json({ success: false, message: 'Review not found.' }, 404);
         }
 
-        // Check ownership
-        const isOwner = (rev.patientId && rev.patientId.toString() === user._id.toString()) ||
-                        (rev.patientName === user.fullName);
+        // SEC-09 Fix: Enforce strict ownership check by patientId only
+        const isOwner = rev.patientId && rev.patientId.toString() === user._id.toString();
         if (!isOwner && user.role !== 'admin') {
             return c.json({ success: false, message: 'You are not authorized to edit this review.' }, 403);
         }
@@ -151,9 +150,8 @@ review.delete('/:id', requireAuth, async (c) => {
             return c.json({ success: false, message: 'Review not found.' }, 404);
         }
 
-        // Check ownership
-        const isOwner = (rev.patientId && rev.patientId.toString() === user._id.toString()) ||
-                        (rev.patientName === user.fullName);
+        // SEC-09 Fix: Enforce strict ownership check by patientId only
+        const isOwner = rev.patientId && rev.patientId.toString() === user._id.toString();
         if (!isOwner && user.role !== 'admin') {
             return c.json({ success: false, message: 'You are not authorized to delete this review.' }, 403);
         }
