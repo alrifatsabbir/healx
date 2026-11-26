@@ -40,8 +40,8 @@ loadEnv();
 
 const PORT = Number(process.env.PORT) || 8000;
 const BACKEND_URL = process.env.NODE_ENV === 'production'
-    ? (process.env.BACKEND_URL_PROD || 'https://healx-hzkt.onrender.com')
-    : (process.env.BACKEND_URL_DEV || 'http://localhost:5000');
+    ? (process.env.BACKEND_URL_PROD)
+    : (process.env.BACKEND_URL_DEV);
 
 // Comprehensive Medical Specialist Knowledge Base with Weighted Keyword Scoring & Direct Filter Slugs
 const SPECIALTY_KNOWLEDGE = [

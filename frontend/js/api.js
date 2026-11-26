@@ -1,5 +1,15 @@
 import { CONFIG } from './config.js';
 
+function getCredentialsMode(url) {
+    try {
+        if (CONFIG.ENV === 'development') return 'include';
+        const targetOrigin = new URL(url, window.location.origin).origin;
+        return targetOrigin === window.location.origin ? 'include' : 'same-origin';
+    } catch (_) {
+        return 'same-origin';
+    }
+}
+
 export const api = {
     getToken() {
         return localStorage.getItem('healx_token');
@@ -32,7 +42,11 @@ export const api = {
         }
 
         try {
-            const res = await fetch(url, { ...options, headers, credentials: 'include' });
+            const res = await fetch(url, {
+                ...options,
+                headers,
+                credentials: getCredentialsMode(url),
+            });
             const data = await res.json();
             if (!res.ok) {
                 throw new Error(data.message || `Request failed with status ${res.status}`);
@@ -140,17 +154,25 @@ export const api = {
         return res;
     },
 
-    async logout() {
-        try {
-            await fetch(CONFIG.ENDPOINTS.AUTH.LOGOUT, {
-                method: 'POST',
-                credentials: 'include',
-                keepalive: true,
-            });
-        } catch (_) {}
+    async clearSession() {
         this.setToken(null);
         this.setCurrentUser(null);
-        window.location.reload();
+        try {
+            const url = CONFIG.ENDPOINTS.AUTH.LOGOUT;
+            await fetch(url, {
+                method: 'POST',
+                credentials: getCredentialsMode(url),
+            });
+        } catch (_) {}
+    },
+
+    async logout(redirectTo = null) {
+        await this.clearSession();
+        if (redirectTo) {
+            window.location.href = redirectTo;
+        } else {
+            window.location.reload();
+        }
     },
 
     async getProfile() {

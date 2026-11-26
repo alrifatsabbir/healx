@@ -112,7 +112,7 @@ const doctorSchema = new mongoose.Schema({
     },
     photoUrl: {
         type: String,
-        default: '', // Compressed WebP Cloudinary URL
+        default: '', 
         validate: {
             validator: (v) => !v || !v.startsWith('data:image'),
             message: 'Base64 image is not allowed. Images must be hosted on Cloudinary as WebP.',
@@ -120,7 +120,7 @@ const doctorSchema = new mongoose.Schema({
     },
     bmdcCertImageUrl: {
         type: String,
-        default: '', // Compressed WebP Cloudinary URL for verification (Admin-only)
+        default: '',
         validate: {
             validator: (v) => !v || !v.startsWith('data:image'),
             message: 'Base64 image is not allowed. Images must be hosted on Cloudinary as WebP.',
@@ -133,7 +133,7 @@ const doctorSchema = new mongoose.Schema({
     },
     govtIdImageUrl: {
         type: String,
-        default: '', // Front image of NID/Passport/Driving License showing face (Admin-only)
+        default: '',
         validate: {
             validator: (v) => !v || !v.startsWith('data:image'),
             message: 'Base64 image is not allowed. Images must be hosted on Cloudinary as WebP.',

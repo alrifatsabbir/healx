@@ -14,9 +14,7 @@ const admin = new Hono();
 // Strictly Admin-only routes
 admin.use('*', requireAuth, requireRole('admin'));
 
-// ============================================================================
 // 1. OVERVIEW STATS & CHARTS ANALYTICS
-// ============================================================================
 admin.get('/stats', async (c) => {
     try {
         const now = new Date();
@@ -118,9 +116,7 @@ admin.get('/analytics', async (c) => {
     }
 });
 
-// ============================================================================
 // 2. PATIENT DIRECTORY (FULL CRUD + CASCADE DELETE)
-// ============================================================================
 admin.get('/patients', async (c) => {
     try {
         const { q } = c.req.query();
@@ -243,9 +239,8 @@ admin.delete('/patients/:id', async (c) => {
     }
 });
 
-// ============================================================================
 // 3. DOCTOR DIRECTORY (VERIFIED ONLY) & VERIFICATION AUDIT (ADMIN-ONLY CERTS)
-// ============================================================================
+
 admin.get('/doctors', async (c) => {
     try {
         const { status, q } = c.req.query();
@@ -385,9 +380,8 @@ const handleVerifyDoctor = async (c) => {
 admin.patch('/doctors/:id/verify', handleVerifyDoctor);
 admin.post('/doctors/:id/verify', handleVerifyDoctor);
 
-// ============================================================================
 // 4. LEGACY USERS & APPOINTMENTS LISTS
-// ============================================================================
+
 admin.get('/users', async (c) => {
     try {
         const { role } = c.req.query();
@@ -451,9 +445,7 @@ admin.get('/appointments', async (c) => {
     }
 });
 
-// ============================================================================
 // 5. EMAILS & INBOUND CONTACT INQUIRIES CENTER
-// ============================================================================
 
 // 5.1 Inbound Contact Inquiries (from Contact Us page)
 admin.get('/contacts', async (c) => {
@@ -654,9 +646,7 @@ admin.delete('/emails/logs/:id', async (c) => {
     }
 });
 
-// ============================================================================
 // 6. NOTIFICATIONS BROADCAST & TIME-LIMIT STATUS TRACKER
-// ============================================================================
 admin.post('/notifications', async (c) => {
     try {
         const currentAdmin = c.get('user');

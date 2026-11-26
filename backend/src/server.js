@@ -1,9 +1,10 @@
-import './polyfill.js';
 import { serve } from '@hono/node-server';
 import env from './config/env.js';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 // import { seedAdmin } from './seed/adminSeed.js';
+
+// Admin seed is comment out doesn't need to seed the admin every start.
 
 async function bootstrap() {
     try {

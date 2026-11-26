@@ -516,11 +516,9 @@ function renderShell(user, expectedRole, activeHref, pageHeading, pageSubheading
             }
         });
 
-        // Logout action
-        sidebarEl.querySelector('#shell-logout-btn')?.addEventListener('click', () => {
-            api.setToken(null);
-            api.setCurrentUser(null);
-            window.location.href = getAppPath(expectedRole === 'admin' ? 'admin-login.html' : 'login.html');
+        // Logout action (must call api.logout so backend HttpOnly auth cookie is cleared too)
+        sidebarEl.querySelector('#shell-logout-btn')?.addEventListener('click', async () => {
+            await api.logout(getAppPath(expectedRole === 'admin' ? 'admin-login.html' : 'login.html'));
         });
 
         // Restore initial collapsed state
@@ -573,9 +571,7 @@ export async function initDashboardShell(expectedRole, activeHref, pageHeading, 
     try {
         meRes = await api.getProfile();
     } catch (_) {
-        api.setToken(null);
-        api.setCurrentUser(null);
-        window.location.href = getAppPath(expectedRole === 'admin' ? 'admin-login.html' : 'login.html');
+        await api.logout(getAppPath(expectedRole === 'admin' ? 'admin-login.html' : 'login.html'));
         return null;
     }
 

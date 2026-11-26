@@ -1,6 +1,5 @@
 # Environment variables & secrets
 .env
-.env.*
 *.env
 *.env.local
 .env.local
@@ -22,7 +21,7 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
+.env.local
 venv/
 .venv/
 ENV/
@@ -39,3 +38,10 @@ Thumbs.db
 docs/*
 HealiiX_Project_Presentation.pptx
 presentation.html
+HealiiX_Project_Report.pdf
+HealiiX_Project_Report.docx
+PROJECT_REPORT.md
+
+
+
+

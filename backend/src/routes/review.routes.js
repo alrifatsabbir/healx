@@ -149,7 +149,7 @@ review.delete('/:id', requireAuth, async (c) => {
             return c.json({ success: false, message: 'Review not found.' }, 404);
         }
 
-        // SEC-09 Fix: Enforce strict ownership check by patientId only
+        // Enforce strict ownership check by patientId only
         const isOwner = rev.patientId && rev.patientId.toString() === user._id.toString();
         if (!isOwner && user.role !== 'admin') {
             return c.json({ success: false, message: 'You are not authorized to delete this review.' }, 403);

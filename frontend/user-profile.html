@@ -234,15 +234,20 @@
                 return;
             }
 
-            // Privacy Gate: must be logged in
-            if (!api.getToken()) {
+            // Verify session (supports both Bearer token and HttpOnly cookie)
+            let loggedUser = null;
+            try {
+                const me = await api.getProfile();
+                loggedUser = me?.user || null;
+            } catch (_) {
+                await api.clearSession();
                 loadingEl.classList.add('hidden');
                 contentEl.innerHTML = `
                     <div class="bg-white rounded-3xl p-10 sm:p-14 text-center border border-[#e1eae6] shadow-sm max-w-lg mx-auto space-y-4">
                         <div class="w-16 h-16 rounded-3xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mx-auto border border-amber-200">🔒</div>
                         <h2 class="font-black text-2xl text-[#082c2a]">Confidential Health Record</h2>
                         <p class="text-xs sm:text-sm text-[#556e68] leading-relaxed">
-                            Patient health profiles are strictly confidential. This record is only accessible by the patient themselves, registered doctors, and administrators.
+                            Patient health profiles are strictly confidential. Please sign in to access your medical profile.
                         </p>
                         <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                             <a href="${getAppPath('login.html')}" class="w-full sm:w-auto px-6 py-3 rounded-full bg-[#0e927f] hover:bg-[#087866] text-white font-black text-xs transition-all shadow-md">
@@ -258,30 +263,8 @@
                 return;
             }
 
-            // Verify session and get the logged-in user's role
-            let loggedUser = null;
-            try {
-                const me = await api.getProfile();
-                loggedUser = me?.user || null;
-            } catch (_) {
-                // token expired or invalid
-                api.setToken(null);
-                api.setCurrentUser(null);
-                loadingEl.classList.add('hidden');
-                contentEl.innerHTML = `
-                    <div class="bg-white rounded-3xl p-10 text-center border border-[#e1eae6] shadow-sm max-w-lg mx-auto space-y-4">
-                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl font-black mx-auto border border-amber-200">!</div>
-                        <h2 class="font-black text-xl text-[#082c2a]">Session Expired</h2>
-                        <p class="text-xs text-[#556e68]">Please sign in again to view this profile.</p>
-                        <a href="${getAppPath('login.html')}" class="inline-block mt-2 px-6 py-3 rounded-full bg-[#0e927f] text-white font-black text-xs hover:bg-[#087866] transition-all">Sign In &rarr;</a>
-                    </div>
-                `;
-                contentEl.classList.remove('hidden');
-                return;
-            }
-
             // Role gate: only self, doctor, or admin may view
-            const isSelf   = loggedUser?.role === 'patient' && loggedUser?.username === username;
+            const isSelf   = loggedUser?.role === 'patient' && (loggedUser?.username || '').toLowerCase() === username.toLowerCase();
             const isDoctor = loggedUser?.role === 'doctor';
             const isAdmin  = loggedUser?.role === 'admin';
 

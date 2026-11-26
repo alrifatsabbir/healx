@@ -240,10 +240,9 @@ export async function initAuthNav() {
                 renderNavbarState(res.user);
             }
         } catch (err) {
-            // Clear stale/invalid token only on explicit auth failure (401/403)
+            // Clear stale/invalid token & cookie on explicit auth failure (401/403)
             if (err.message && /denied|expired|invalid|not found/i.test(err.message)) {
-                api.setToken(null);
-                api.setCurrentUser(null);
+                await api.clearSession();
                 renderNavbarState(null);
             }
         }

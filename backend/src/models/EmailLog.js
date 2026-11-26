@@ -30,7 +30,7 @@ const emailLogSchema = new mongoose.Schema({
     },
     sentBy: {
         type: String,
-        default: 'system', // 'system' or admin email
+        default: 'system', 
     },
     createdAt: {
         type: Date,

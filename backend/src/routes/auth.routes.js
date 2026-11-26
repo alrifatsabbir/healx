@@ -18,14 +18,12 @@ import { compressAndUploadToWebP } from '../utils/imageCompressor.js';
 const auth = new Hono();
 const JWT_SECRET = ACTIVE_JWT_SECRET;
 
-// Defensive helper: Password complexity enforcement (SEC-17 Fix)
+// Defensive helper: Password complexity enforcement 
 function isStrongPassword(pw) {
     return typeof pw === 'string' && pw.length >= 8 && /^(?=.*[A-Za-z])(?=.*\d)/.test(pw);
 }
 
-// --------------------------------------------------------------------------
 // 1. Check Username Availability
-// --------------------------------------------------------------------------
 auth.get('/check-username/:username', async (c) => {
     try {
         const username = c.req.param('username').toLowerCase().trim();
@@ -43,9 +41,8 @@ auth.get('/check-username/:username', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 2A. Patient Signup - Send Verification OTP
-// --------------------------------------------------------------------------
+
 auth.post('/patient/send-otp', async (c) => {
     try {
         const body = await c.req.json();
@@ -96,9 +93,7 @@ auth.post('/patient/send-otp', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 2B. Patient Signup (Creates account + sends Welcome Email)
-// --------------------------------------------------------------------------
 auth.post('/patient/signup', async (c) => {
     try {
         const body = await c.req.json();
@@ -123,7 +118,7 @@ auth.post('/patient/signup', async (c) => {
             }, 400);
         }
 
-        // SEC-17 Fix: Password complexity enforcement
+        // Password complexity enforcement
         if (!isStrongPassword(password)) {
             return c.json({
                 success: false,
@@ -148,7 +143,7 @@ auth.post('/patient/signup', async (c) => {
             }, 400);
         }
 
-        // SEC-02 Fix: OTP is MANDATORY to prevent unverified account creation
+        // OTP is MANDATORY to prevent unverified account creation
         if (!otp || !String(otp).trim()) {
             return c.json({
                 success: false,
@@ -229,9 +224,8 @@ auth.post('/register', async (c) => {
     return auth.fetch(new Request(c.req.url.replace('/register', '/patient/signup'), c.req.raw));
 });
 
-// --------------------------------------------------------------------------
 // 3. Doctor Signup - Step 1: Submit info & Send OTP
-// --------------------------------------------------------------------------
+
 auth.post('/doctor/step-1', async (c) => {
     try {
         const body = await c.req.json();
@@ -311,9 +305,7 @@ auth.post('/doctor/step-1', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 4. Doctor Signup - Verify OTP
-// --------------------------------------------------------------------------
 auth.post('/doctor/verify-otp', async (c) => {
     try {
         const body = await c.req.json();
@@ -359,9 +351,7 @@ auth.post('/doctor/verify-otp', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 5. Doctor Signup - Step 2: Final Profile, Documents & Password
-// --------------------------------------------------------------------------
 auth.post('/doctor/step-2', async (c) => {
     try {
         const body = await c.req.json();
@@ -398,7 +388,7 @@ auth.post('/doctor/step-2', async (c) => {
             }, 400);
         }
 
-        // SEC-17 Fix: Password complexity enforcement
+        //  Password complexity enforcement
         if (!isStrongPassword(password)) {
             return c.json({
                 success: false,
@@ -533,9 +523,7 @@ auth.post('/doctor/step-2', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 6. Unified Login (Email OR Username)
-// --------------------------------------------------------------------------
 auth.post('/login', async (c) => {
     try {
         const body = await c.req.json();
@@ -593,9 +581,7 @@ auth.post('/login', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 6.1 Dedicated Administrator Login (Strict Role Verification)
-// --------------------------------------------------------------------------
 auth.post('/admin-login', async (c) => {
     try {
         const body = await c.req.json();
@@ -658,9 +644,7 @@ auth.post('/admin-login', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 6.2 Logout (Clears HttpOnly Auth Cookie)
-// --------------------------------------------------------------------------
 auth.post('/logout', (c) => {
     clearAuthCookie(c);
     return c.json({
@@ -669,9 +653,7 @@ auth.post('/logout', (c) => {
     });
 });
 
-// --------------------------------------------------------------------------
 // 7. Me Profile Endpoint (Protected)
-// --------------------------------------------------------------------------
 auth.get('/me', requireAuth, async (c) => {
     const user = c.get('user');
     let extra = null;
@@ -709,9 +691,7 @@ auth.get('/me', requireAuth, async (c) => {
     });
 });
 
-// --------------------------------------------------------------------------
 // 7B. Update User Profile (Patient / Any Auth User, compresses avatar to WebP)
-// --------------------------------------------------------------------------
 auth.put('/profile', requireAuth, async (c) => {
     try {
         const currentUser = c.get('user');
@@ -799,9 +779,7 @@ auth.put('/profile', requireAuth, async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 8. Forgot Password - Request OTP
-// --------------------------------------------------------------------------
 auth.post('/forgot-password', async (c) => {
     try {
         const body = await c.req.json();
@@ -815,7 +793,7 @@ auth.post('/forgot-password', async (c) => {
             $or: [{ email: identifier }, { username: identifier }],
         });
 
-        // SEC-18 Fix: Generic response to prevent username / account enumeration
+        // Generic response to prevent username / account enumeration
         if (!user) {
             return c.json({
                 success: true,
@@ -851,9 +829,7 @@ auth.post('/forgot-password', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 9. Reset Password with OTP
-// --------------------------------------------------------------------------
 auth.post('/reset-password', async (c) => {
     try {
         const body = await c.req.json();
@@ -863,7 +839,7 @@ auth.post('/reset-password', async (c) => {
             return c.json({ success: false, message: 'Email, OTP, and new password are required.' }, 400);
         }
 
-        // SEC-17 Fix: Password complexity enforcement
+        //Password complexity enforcement
         if (!isStrongPassword(newPassword)) {
             return c.json({
                 success: false,
@@ -911,9 +887,7 @@ auth.post('/reset-password', async (c) => {
     }
 });
 
-// --------------------------------------------------------------------------
 // 10. Authenticated Change Password (Settings Pages)
-// --------------------------------------------------------------------------
 auth.put('/change-password', requireAuth, async (c) => {
     try {
         const currentUser = c.get('user');

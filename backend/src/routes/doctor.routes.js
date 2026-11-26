@@ -238,7 +238,7 @@ doctor.put('/:id', requireAuth, async (c) => {
             return c.json({ success: false, message: 'Unauthorized to update this profile.' }, 403);
         }
 
-        // SEC-05 Fix: Whitelist editable fields strictly to prevent self-verification / rating tampering
+        // Whitelist editable fields strictly to prevent self-verification / rating tampering
         const allowedFields = [
             'name', 'designation', 'currentWorkplace', 'specialty',
             'subSpecialties', 'degrees', 'experienceYears', 'about',

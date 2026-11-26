@@ -3,7 +3,6 @@ node_modules/
 
 # Environment files
 .env
-.env.*
 .env.local
 .env.production
 .env.development
@@ -12,6 +11,3 @@ node_modules/
 logs
 *.log
 npm-debug.log*
-seed/
-seed/*
-seed/adminSeed.js

@@ -12,17 +12,14 @@ const EMAIL_LOGO_PATH = path.resolve(__dirname, '../assets/healiix-email-logo.pn
 const LOGO_CID = 'healiix-logo@alrifatsabbir.me';
 const APP_BASE_URL = env.FRONTEND_URL;
 
-// ─── Bridge config ────────────────────────────────────────────────────────────
-// When MAIL_BRIDGE_URL is set (production on Render), all mail is routed through
-// the Vercel serverless bridge which has unrestricted SMTP access.
-// In local dev the classic nodemailer transporter is used directly.
-const BRIDGE_URL    = process.env.MAIL_BRIDGE_URL;   // e.g. https://healiix.vercel.app/api/send-mail
-const BRIDGE_SECRET = process.env.MAIL_BRIDGE_SECRET; // shared secret — set on both Render & Vercel
+// Bridge config
+const BRIDGE_URL    = process.env.MAIL_BRIDGE_URL;   
+const BRIDGE_SECRET = process.env.MAIL_BRIDGE_SECRET;
 
 let _localTransporter = null;
 let isEtherealFallback = false;
 
-// ─── Local-dev transporter (used only when MAIL_BRIDGE_URL is not set) ───────
+// Local-dev transporter (used only when MAIL_BRIDGE_URL is not set)
 async function getLocalTransporter() {
     if (_localTransporter) return _localTransporter;
 
@@ -196,7 +193,7 @@ function renderButton(text, href) {
     </table>`;
 }
 
-// ─── Core dispatch — routes to Vercel bridge in prod, local SMTP in dev ──────
+//  Core dispatch - routes to Vercel bridge in prod, local SMTP in dev 
 async function dispatchMail({ to, subject, html, text, replyTo, templateType = 'transactional', sentBy = 'system' }) {
     if (process.env.DISABLE_MAIL === 'true') {
         console.log(`[Mailer] Suppressed email to ${to} (DISABLE_MAIL=true)`);
@@ -211,7 +208,7 @@ async function dispatchMail({ to, subject, html, text, replyTo, templateType = '
         let messageId;
 
         if (BRIDGE_URL && BRIDGE_SECRET) {
-            // ── Production: forward to Vercel bridge ──────────────────────────
+            // Production: forward to Vercel bridge
             // The logo image is read and base64-encoded so it can be sent over HTTP
             let logoAttachment = null;
             try {
@@ -255,7 +252,7 @@ async function dispatchMail({ to, subject, html, text, replyTo, templateType = '
             messageId = result.messageId || refId;
             console.log(`[Email] "${subject}" sent via Vercel bridge to ${toAddress} (${messageId})`);
         } else {
-            // ── Local dev: send directly via nodemailer ───────────────────────
+            // Local dev: send directly via nodemailer
             const mail = await getLocalTransporter();
             const from = getFromAddress();
 

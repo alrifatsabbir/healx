@@ -9,7 +9,7 @@ const appointmentSchema = new mongoose.Schema({
     patientId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        default: null, // Allow guest/quick booking or registered user
+        default: null, 
     },
     doctorId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -68,7 +68,7 @@ const appointmentSchema = new mongoose.Schema({
         default: '',
     },
     prescriptionUrl: {
-        type: String, // Cloudinary URL if uploaded
+        type: String,
         default: '',
     },
     consultationFee: {

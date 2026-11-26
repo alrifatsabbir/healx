@@ -78,8 +78,15 @@ const patientHandler = async (c) => {
         const username = c.req.param('username').toLowerCase().trim();
         const currentUser = c.get('user');
 
+        if (!currentUser) {
+            return c.json({
+                success: false,
+                message: 'Authentication required to access patient profile.',
+            }, 401);
+        }
+
         const user = await User.findOne({ username, role: 'patient' })
-            .select('fullName username role avatar phone dateOfBirth gender bloodGroup height weight bloodPressure bloodSugar emergencyContact allergies chronicConditions currentMedications createdAt')
+            .select('fullName username email role avatar phone dateOfBirth gender bloodGroup height weight bloodPressure bloodSugar emergencyContact allergies chronicConditions currentMedications createdAt')
             .lean();
 
         if (!user) {
@@ -89,7 +96,14 @@ const patientHandler = async (c) => {
             }, 404);
         }
 
-        // SEC-14 Fix: Verify legitimate doctor-patient consultation relationship
+        const isSelf = currentUser.role === 'patient' && (
+            currentUser._id.toString() === user._id.toString() ||
+            (currentUser.username && currentUser.username.toLowerCase() === username)
+        );
+        const isDoctor = currentUser.role === 'doctor';
+        const isAdmin = currentUser.role === 'admin';
+
+        // Verify legitimate doctor-patient consultation relationship
         let hasDoctorRelationship = false;
         if (isDoctor) {
             const doctorRecord = await Doctor.findOne({ userId: currentUser._id });
