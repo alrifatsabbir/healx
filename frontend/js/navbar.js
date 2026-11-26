@@ -4,6 +4,46 @@
  * scroll reveal animations across all public pages.
  */
 (() => {
+    const WELCOME_LOCAL_KEY = 'healiix_welcome_seen_v1';
+    const WELCOME_SESSION_KEY = 'healiix_welcome_active_tab_v1';
+    const TAB_ID_KEY = 'healiix_tab_id_v1';
+    const TAB_CHANNEL_NAME = 'healiix_tab_presence_v1';
+
+    let currentTabId = null;
+    try {
+        currentTabId = sessionStorage.getItem(TAB_ID_KEY);
+        if (!currentTabId) {
+            currentTabId = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+            sessionStorage.setItem(TAB_ID_KEY, currentTabId);
+        }
+    } catch (_) {
+        currentTabId = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    let peerHasActiveSession = false;
+    let tabChannel = null;
+    try {
+        if (typeof BroadcastChannel !== 'undefined') {
+            tabChannel = new BroadcastChannel(TAB_CHANNEL_NAME);
+            tabChannel.onmessage = (event) => {
+                const msg = event?.data;
+                if (!msg || msg.tabId === currentTabId) return;
+                if (msg.type === 'PING') {
+                    let seen = false;
+                    try {
+                        seen = sessionStorage.getItem(WELCOME_SESSION_KEY) === 'active';
+                    } catch (_) {}
+                    if (seen) {
+                        tabChannel.postMessage({ type: 'PONG', tabId: currentTabId, seen: true });
+                    }
+                } else if ((msg.type === 'PONG' || msg.type === 'DISMISSED') && msg.seen) {
+                    peerHasActiveSession = true;
+                }
+            };
+            tabChannel.postMessage({ type: 'PING', tabId: currentTabId });
+        }
+    } catch (_) {}
+
     // -------------------------------------------------------------------------
     // 1. GLOBAL BRANDED PAGE LOADER
     // -------------------------------------------------------------------------
@@ -89,9 +129,7 @@
     // Run loader initialization immediately
     initGlobalLoader();
 
-    // -------------------------------------------------------------------------
     // 2. SCROLL REVEAL OBSERVER
-    // -------------------------------------------------------------------------
     function initScrollReveal() {
         if (!('IntersectionObserver' in window)) {
             // Fallback for ancient browsers: reveal all
@@ -130,9 +168,7 @@
         });
     }
 
-    // -------------------------------------------------------------------------
     // 3. UNIFIED CAPSULE NAVBAR CONTROLLER
-    // -------------------------------------------------------------------------
     function initNavbar() {
         const siteHeader = document.getElementById('site-header');
         const capsuleNav = document.getElementById('capsule-nav');
@@ -219,31 +255,28 @@
         }
     }
 
-    // -------------------------------------------------------------------------
     // 4. SESSION-SCOPED WELCOME POP-UP (HEALIIX × RIFAT)
-    //    - Shows on first visit in a fresh tab/session
-    //    - Sets localStorage + sessionStorage after clicking Continue / Close
-    //    - When tab closes (sessionStorage cleared), next new visit clears old
-    //      localStorage entry and shows the pop-up again
-    // -------------------------------------------------------------------------
     function initWelcomePopup() {
         // Do not block embeds/iframes or if already mounted
         if (window.self !== window.top) return;
         if (document.getElementById('healiix-welcome-modal')) return;
 
-        const LOCAL_KEY = 'healiix_welcome_seen_v1';
-        const SESSION_KEY = 'healiix_welcome_active_tab_v1';
+        const LOCAL_KEY = WELCOME_LOCAL_KEY;
+        const SESSION_KEY = WELCOME_SESSION_KEY;
 
         try {
-            const hasActiveSession = sessionStorage.getItem(SESSION_KEY) === 'active';
-            if (!hasActiveSession) {
-                // Fresh tab or previous tab/session ended: reset previous localStorage flag
-                localStorage.removeItem(LOCAL_KEY);
-                localStorage.removeItem('healiix_welcome_popup_last_seen_v1');
-            } else if (localStorage.getItem(LOCAL_KEY)) {
-                // User already clicked Continue in this active tab session
+            const hasTabSession = sessionStorage.getItem(SESSION_KEY) === 'active';
+            if (hasTabSession && localStorage.getItem(LOCAL_KEY)) {
                 return;
             }
+            if (peerHasActiveSession && localStorage.getItem(LOCAL_KEY)) {
+                // Another HealiiX tab is currently open in this session; sync this tab too
+                sessionStorage.setItem(SESSION_KEY, 'active');
+                return;
+            }
+            // No active HealiiX tab has dismissed the popup -> treat as a fresh session
+            localStorage.removeItem(LOCAL_KEY);
+            localStorage.removeItem('healiix_welcome_popup_last_seen_v1');
         } catch (_) {
             // If storage is disabled, show once per page load
         }
@@ -365,6 +398,9 @@
                 localStorage.setItem(LOCAL_KEY, String(Date.now()));
                 const sec = window.location.protocol === 'https:' ? '; Secure' : '';
                 document.cookie = `healiix_visit_session=active; path=/; SameSite=Lax${sec}`;
+                if (tabChannel) {
+                    tabChannel.postMessage({ type: 'DISMISSED', tabId: currentTabId, seen: true });
+                }
             } catch (_) {}
             document.body.style.overflow = prevOverflow;
             modal.style.opacity = '0';
