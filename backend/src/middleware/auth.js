@@ -1,8 +1,11 @@
 import jwt from 'jsonwebtoken';
+import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import User from '../models/User.js';
 import dotenv from 'dotenv';
 
 dotenv.config({ path: ['.env.local', '.env'] });
+
+export const AUTH_COOKIE_NAME = 'healiix_auth';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET && process.env.NODE_ENV === 'production') {
@@ -16,18 +19,49 @@ export function generateToken(userId, role) {
     });
 }
 
-// Middleware: Verify JWT and attach current user to context
-export async function requireAuth(c, next) {
-    const authHeader = c.req.header('authorization') || c.req.header('Authorization');
+function getCookieSecurityOptions(c) {
+    const isHttps =
+        c.req.header('x-forwarded-proto') === 'https' ||
+        c.req.url.startsWith('https://') ||
+        process.env.NODE_ENV === 'production';
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return {
+        httpOnly: true,
+        path: '/',
+        secure: isHttps,
+        sameSite: isHttps ? 'None' : 'Lax',
+    };
+}
+
+export function setAuthCookie(c, token) {
+    setCookie(c, AUTH_COOKIE_NAME, token, {
+        ...getCookieSecurityOptions(c),
+        maxAge: 60 * 60 * 24 * 7, // 7 days matching JWT expiry
+    });
+}
+
+export function clearAuthCookie(c) {
+    deleteCookie(c, AUTH_COOKIE_NAME, getCookieSecurityOptions(c));
+}
+
+export function extractAuthToken(c) {
+    const authHeader = c.req.header('authorization') || c.req.header('Authorization');
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+        return authHeader.split(' ')[1];
+    }
+    return getCookie(c, AUTH_COOKIE_NAME) || null;
+}
+
+// Middleware: Verify JWT (Bearer header OR HttpOnly Cookie) and attach user to context
+export async function requireAuth(c, next) {
+    const token = extractAuthToken(c);
+
+    if (!token) {
         return c.json({
             success: false,
-            message: 'Access denied. Bearer token missing.',
+            message: 'Access denied. Authentication token missing.',
         }, 401);
     }
-
-    const token = authHeader.split(' ')[1];
 
     try {
         const decoded = jwt.verify(token, ACTIVE_JWT_SECRET);

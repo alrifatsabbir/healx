@@ -57,6 +57,7 @@ export const CONFIG = {
         AUTH: {
             LOGIN: `${API_BASE_URL}/api/auth/login`,
             ADMIN_LOGIN: `${API_BASE_URL}/api/auth/admin-login`,
+            LOGOUT: `${API_BASE_URL}/api/auth/logout`,
             CHECK_USERNAME: (username) => `${API_BASE_URL}/api/auth/check-username/${username}`,
             PATIENT_SEND_OTP: `${API_BASE_URL}/api/auth/patient/send-otp`,
             PATIENT_SIGNUP: `${API_BASE_URL}/api/auth/patient/signup`,

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import Review from '../models/Review.js';
 import Doctor from '../models/Doctor.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, extractAuthToken, ACTIVE_JWT_SECRET } from '../middleware/auth.js';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
@@ -10,10 +10,9 @@ const review = new Hono();
 // Helper to optionally extract auth user without failing
 async function getOptionalUser(c) {
     try {
-        const authHeader = c.req.header('Authorization');
-        if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-        const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const token = extractAuthToken(c);
+        if (!token) return null;
+        const decoded = jwt.verify(token, ACTIVE_JWT_SECRET);
         return await User.findById(decoded.id).select('-password');
     } catch {
         return null;

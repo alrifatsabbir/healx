@@ -34,3 +34,8 @@ Thumbs.db
 .vscode/
 *.swp
 .kiro
+
+#docs
+docs/*
+HealiiX_Project_Presentation.pptx
+presentation.html

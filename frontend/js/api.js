@@ -32,7 +32,7 @@ export const api = {
         }
 
         try {
-            const res = await fetch(url, { ...options, headers });
+            const res = await fetch(url, { ...options, headers, credentials: 'include' });
             const data = await res.json();
             if (!res.ok) {
                 throw new Error(data.message || `Request failed with status ${res.status}`);
@@ -140,7 +140,14 @@ export const api = {
         return res;
     },
 
-    logout() {
+    async logout() {
+        try {
+            await fetch(CONFIG.ENDPOINTS.AUTH.LOGOUT, {
+                method: 'POST',
+                credentials: 'include',
+                keepalive: true,
+            });
+        } catch (_) {}
         this.setToken(null);
         this.setCurrentUser(null);
         window.location.reload();

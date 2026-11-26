@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, extractAuthToken, ACTIVE_JWT_SECRET } from '../middleware/auth.js';
 import {
     sendAppointmentEmail,
     sendDoctorNewBookingEmail,
@@ -46,14 +46,13 @@ appointment.post('/book', async (c) => {
             return c.json({ success: false, message: 'Selected doctor not found.' }, 404);
         }
 
-        // Try to get logged-in user if token is present
+        // Try to get logged-in user if Bearer token or HttpOnly cookie is present
         let patientId = null;
-        const authHeader = c.req.header('authorization');
-        if (authHeader && authHeader.startsWith('Bearer ')) {
-            // Optional auth decode
+        const optToken = extractAuthToken(c);
+        if (optToken) {
             try {
                 const jwt = (await import('jsonwebtoken')).default;
-                const decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
+                const decoded = jwt.verify(optToken, ACTIVE_JWT_SECRET);
                 patientId = decoded.id;
             } catch (_) {}
         }

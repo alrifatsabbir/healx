@@ -145,7 +145,7 @@
                     <div class="grid grid-cols-2 gap-2 text-[11px] font-semibold text-[#0E927F]">
                         <div class="flex items-center gap-1.5">
                             <span>✓</span>
-                            <span class="text-[#082C2A]">Works Offline</span>
+                            <span class="text-[#082C2A]">Live Verified Doctors</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span>✓</span>

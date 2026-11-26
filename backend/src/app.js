@@ -25,9 +25,7 @@ import { requireAuth, requireRole } from './middleware/auth.js';
 
 export const app = new Hono();
 
-// ============================================================================
-// 1. DEFENSIVE HTTP SECURITY HEADERS (OWASP Recommended)
-// ============================================================================
+
 app.use('*', async (c, next) => {
     await next();
     c.res.headers.set('X-Frame-Options', 'DENY');
@@ -39,12 +37,10 @@ app.use('*', async (c, next) => {
     }
 });
 
-// ============================================================================
-// 2. RESILIENT STRICT CORS WHITELIST (SEC-07 Fix)
-// ============================================================================
+// Origins Set
+
 const ALLOWED_ORIGIN_SET = new Set([
     'https://healiix.vercel.app',
-    'https://healiix.alrifatsabbir.me',
     'http://localhost:5500',
     'http://127.0.0.1:5500',
     'http://localhost:5000',
@@ -68,9 +64,8 @@ app.use('*', cors({
     credentials: true,
 }));
 
-// ============================================================================
-// 3. IN-MEMORY SLIDING WINDOW RATE LIMITER (SEC-10 Fix)
-// ============================================================================
+// 3. IN-MEMORY SLIDING WINDOW RATE LIMITER 
+
 const rateLimitStore = new Map();
 function rateLimit({ windowMs = 60000, max = 30, message = 'Too many requests. Please slow down.' }) {
     return async (c, next) => {

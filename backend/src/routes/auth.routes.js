@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Doctor from '../models/Doctor.js';
 import Otp from '../models/Otp.js';
-import { generateToken, requireAuth, ACTIVE_JWT_SECRET } from '../middleware/auth.js';
+import { generateToken, requireAuth, ACTIVE_JWT_SECRET, setAuthCookie, clearAuthCookie } from '../middleware/auth.js';
 import {
     sendDoctorOtpEmail,
     sendPatientVerificationOtpEmail,
@@ -202,6 +202,7 @@ auth.post('/patient/signup', async (c) => {
         }).catch(console.error);
 
         const token = generateToken(user._id, user.role);
+        setAuthCookie(c, token);
 
         return c.json({
             success: true,
@@ -511,6 +512,7 @@ auth.post('/doctor/step-2', async (c) => {
         ]).catch(console.error);
 
         const token = generateToken(user._id, user.role);
+        setAuthCookie(c, token);
 
         return c.json({
             success: true,
@@ -568,6 +570,7 @@ auth.post('/login', async (c) => {
         }
 
         const token = generateToken(user._id, user.role);
+        setAuthCookie(c, token);
         const profileUrl = user.role === 'doctor' ? `/d/${user.username}` : `/u/${user.username}`;
 
         return c.json({
@@ -633,6 +636,7 @@ auth.post('/admin-login', async (c) => {
         }
 
         const token = generateToken(user._id, user.role);
+        setAuthCookie(c, token);
 
         return c.json({
             success: true,
@@ -652,6 +656,17 @@ auth.post('/admin-login', async (c) => {
     } catch (err) {
         return c.json({ success: false, message: err.message }, 500);
     }
+});
+
+// --------------------------------------------------------------------------
+// 6.2 Logout (Clears HttpOnly Auth Cookie)
+// --------------------------------------------------------------------------
+auth.post('/logout', (c) => {
+    clearAuthCookie(c);
+    return c.json({
+        success: true,
+        message: 'Logged out cleanly.',
+    });
 });
 
 // --------------------------------------------------------------------------
