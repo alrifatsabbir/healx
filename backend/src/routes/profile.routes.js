@@ -7,6 +7,7 @@ import Doctor from '../models/Doctor.js';
 import Review from '../models/Review.js';
 import Appointment from '../models/Appointment.js';
 import { requireAuth } from '../middleware/auth.js';
+import { normalizeDoctorRecord } from '../utils/doctorUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -174,27 +175,31 @@ const doctorHandler = async (c) => {
             .limit(10)
             .lean();
 
+        const normalizedDoc = normalizeDoctorRecord(doctor);
+
         return c.json({
             success: true,
             type: 'doctor',
             profile: {
-                id: doctor._id,
-                name: doctor.name,
-                username: doctor.username,
-                specialty: doctor.specialty,
-                subSpecialties: doctor.subSpecialties || [],
-                degrees: doctor.degrees || [],
-                designation: doctor.designation,
-                currentWorkplace: doctor.currentWorkplace,
-                experienceYears: doctor.experienceYears,
-                about: doctor.about,
-                photoUrl: doctor.photoUrl,
-                bmdcNumber: doctor.bmdcNumber,
-                isVerified: doctor.isVerified,
-                verificationStatus: doctor.verificationStatus,
-                rating: doctor.rating,
-                totalReviews: doctor.totalReviews,
-                chambers: doctor.chambers,
+                id: normalizedDoc._id,
+                name: normalizedDoc.name,
+                username: normalizedDoc.username,
+                specialty: normalizedDoc.specialty,
+                subSpecialties: normalizedDoc.subSpecialties || [],
+                degrees: normalizedDoc.degrees || [],
+                designation: normalizedDoc.designation,
+                hierarchyRank: normalizedDoc.hierarchyRank,
+                hierarchyLabel: normalizedDoc.hierarchyLabel,
+                currentWorkplace: normalizedDoc.currentWorkplace,
+                experienceYears: normalizedDoc.experienceYears,
+                about: normalizedDoc.about,
+                photoUrl: normalizedDoc.photoUrl,
+                bmdcNumber: normalizedDoc.bmdcNumber,
+                isVerified: normalizedDoc.isVerified,
+                verificationStatus: normalizedDoc.verificationStatus,
+                rating: normalizedDoc.rating,
+                totalReviews: normalizedDoc.totalReviews,
+                chambers: normalizedDoc.chambers,
                 reviews,
             },
         });

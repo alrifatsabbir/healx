@@ -207,6 +207,7 @@
     <script type="module">
         import api from './js/api.js';
         import { getAppPath, CONFIG } from './js/config.js';
+        import { getChamberFees, getDoctorHierarchyRank } from './js/doctor-helpers.js';
 
         const loadingEl = document.getElementById('doc-loading');
         const errorEl = document.getElementById('doc-error');
@@ -270,7 +271,11 @@
                 if (topBannerDocName) topBannerDocName.textContent = displayName;
 
                 const chambers = doc.chambers || [];
-                const defaultFee = chambers[0]?.fee || 1200;
+                const defaultFees = getChamberFees(chambers[0] || { fee: 1200 });
+                const defaultFee = defaultFees.fee;
+                const defaultFollowUpFee = defaultFees.followUpFee;
+                const defaultFollowUpDays = defaultFees.followUpWindowDays;
+                const rankInfo = getDoctorHierarchyRank(doc);
                 const defaultSlots = chambers[0]?.slots?.length ? chambers[0].slots : ['05:00 PM', '05:30 PM', '06:00 PM', '06:30 PM', '07:00 PM', '07:30 PM'];
                 const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
@@ -457,6 +462,7 @@
                                 ` : `
                                     <div class="space-y-4">
                                         ${chambers.map((ch, idx) => {
+                                            const chFees = getChamberFees(ch);
                                             const vDays = Array.isArray(ch.visitingDays) 
                                                 ? ch.visitingDays 
                                                 : (ch.visitingDays ? String(ch.visitingDays).split(',').map(s => s.trim()) : []);
@@ -476,7 +482,7 @@
                                                     </div>
                                                     <div class="text-left sm:text-right flex-shrink-0">
                                                         <p class="text-[11px] font-semibold text-[#6c8680]">Consultation Fee</p>
-                                                        <p class="font-black text-lg text-[#0e927f]">BDT ${ch.fee}</p>
+                                                        <p class="font-black text-lg text-[#0e927f]">BDT ${chFees.fee}</p>
                                                     </div>
                                                 </div>
 
@@ -612,20 +618,43 @@
                                 <div id="book-feedback" class="hidden p-4 rounded-2xl text-xs font-semibold border transition-all"></div>
 
                                 <form id="profile-book-form" class="space-y-4">
-                                    <!-- Chamber Picker -->
+                                    <!-- Chamber Picker (Clean Hospital Name + 1st Visit Fee) -->
                                     <div>
                                         <label class="block text-xs font-bold text-[#082c2a] mb-1.5">Select Chamber Location *</label>
                                         <select id="bk-hospital" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d7dfdb] bg-[#f8fbf9] text-xs sm:text-sm font-semibold text-[#082c2a] outline-none focus:border-[#0e927f] focus:bg-white transition-colors cursor-pointer">
-                                            ${chambers.length ? chambers.map(ch => `
-                                                <option value="${ch.hospitalName}" data-fee="${ch.fee}" data-slots='${JSON.stringify(ch.slots || defaultSlots)}'>
-                                                    ${ch.hospitalName} &bull; BDT ${ch.fee}
-                                                </option>
-                                            `).join('') : `
-                                                <option value="${doc.currentWorkplace || 'Main Hospital'}" data-fee="1200" data-slots='${JSON.stringify(defaultSlots)}'>
-                                                    ${doc.currentWorkplace || 'Main Hospital'} &bull; BDT 1200
+                                            ${chambers.length ? chambers.map(ch => {
+                                                const cf = getChamberFees(ch);
+                                                return `
+                                                <option value="${ch.hospitalName}" data-fee="${cf.fee}" data-followup-fee="${cf.followUpFee}" data-followup-days="${cf.followUpWindowDays}" data-slots='${JSON.stringify(ch.slots || defaultSlots)}'>
+                                                    ${ch.hospitalName}
+                                                </option>`;
+                                            }).join('') : `
+                                                <option value="${doc.currentWorkplace || 'Main Hospital'}" data-fee="1200" data-followup-fee="600" data-followup-days="30" data-slots='${JSON.stringify(defaultSlots)}'>
+                                                    ${doc.currentWorkplace || 'Main Hospital'}
                                                 </option>
                                             `}
                                         </select>
+                                    </div>
+
+                                    <!-- Visit Type Picker (1st Visit vs Follow-up / Report Check within 30 Days) -->
+                                    <div>
+                                        <label class="block text-xs font-bold text-[#082c2a] mb-1.5">Visit Type *</label>
+                                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                            <label id="vt-label-initial" class="flex items-start gap-2 p-2.5 rounded-xl border border-[#0e927f] bg-[#edf7f4] cursor-pointer transition-colors">
+                                                <input type="radio" name="bk-visit-type" value="initial" checked class="mt-0.5 accent-[#0e927f]">
+                                                <div>
+                                                    <span class="font-bold text-[#082c2a] block">1st Time Visit</span>
+                                                    <span id="vt-price-initial" class="text-[11px] font-extrabold text-[#082c2a]">BDT ${defaultFee}</span>
+                                                </div>
+                                            </label>
+                                            <label id="vt-label-followup" class="flex items-start gap-2 p-2.5 rounded-xl border border-[#d7dfdb] bg-[#f8fbf9] hover:border-[#0e927f]/60 cursor-pointer transition-colors">
+                                                <input type="radio" name="bk-visit-type" value="followup" class="mt-0.5 accent-[#0e927f]">
+                                                <div>
+                                                    <span class="font-bold text-[#082c2a] block">Follow-up (≤${defaultFollowUpDays}d)</span>
+                                                    <span id="vt-price-followup" class="text-[11px] font-extrabold text-[#0e927f]">BDT ${defaultFollowUpFee}</span>
+                                                </div>
+                                            </label>
+                                        </div>
                                     </div>
 
                                     <!-- Date & Slot Grid -->
@@ -700,11 +729,38 @@
                 const feeSummary = document.getElementById('bk-summary-fee');
                 const totalSummary = document.getElementById('bk-summary-total');
 
+                function getActiveBookingFee() {
+                    const opt = hospSelect.options[hospSelect.selectedIndex];
+                    const visitType = document.querySelector('input[name="bk-visit-type"]:checked')?.value || 'initial';
+                    const initFee = Number(opt?.dataset.fee || defaultFee);
+                    const fuFee = Number(opt?.dataset.followupFee ?? defaultFollowUpFee);
+                    return {
+                        visitType,
+                        initFee,
+                        fuFee,
+                        activeFee: visitType === 'followup' ? fuFee : initFee,
+                    };
+                }
+
+                function updateFeeDisplay() {
+                    const { visitType, initFee, fuFee, activeFee } = getActiveBookingFee();
+                    if (feeSummary) feeSummary.textContent = `BDT ${activeFee}`;
+                    if (totalSummary) totalSummary.textContent = `BDT ${activeFee}`;
+                    const pInit = document.getElementById('vt-price-initial');
+                    const pFu = document.getElementById('vt-price-followup');
+                    if (pInit) pInit.textContent = `BDT ${initFee}`;
+                    if (pFu) pFu.textContent = `BDT ${fuFee}`;
+                    const lblInit = document.getElementById('vt-label-initial');
+                    const lblFu = document.getElementById('vt-label-followup');
+                    if (lblInit && lblFu) {
+                        lblInit.className = `flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${visitType === 'initial' ? 'border-[#0e927f] bg-[#edf7f4]' : 'border-[#d7dfdb] bg-[#f8fbf9] hover:border-[#0e927f]/60'}`;
+                        lblFu.className = `flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition-colors ${visitType === 'followup' ? 'border-[#0e927f] bg-[#edf7f4]' : 'border-[#d7dfdb] bg-[#f8fbf9] hover:border-[#0e927f]/60'}`;
+                    }
+                }
+
                 function onChamberChange() {
                     const opt = hospSelect.options[hospSelect.selectedIndex];
-                    const fee = opt?.dataset.fee || defaultFee;
-                    if (feeSummary) feeSummary.textContent = `BDT ${fee}`;
-                    if (totalSummary) totalSummary.textContent = `BDT ${fee}`;
+                    updateFeeDisplay();
 
                     try {
                         const slots = JSON.parse(opt?.dataset.slots || '[]');
@@ -715,6 +771,9 @@
                 }
 
                 hospSelect?.addEventListener('change', onChamberChange);
+                document.querySelectorAll('input[name="bk-visit-type"]').forEach(r => {
+                    r.addEventListener('change', updateFeeDisplay);
+                });
 
                 // Quick "Select Chamber" button triggers on chamber cards
                 document.querySelectorAll('.btn-select-chamber').forEach(btn => {
@@ -735,8 +794,7 @@
                     e.preventDefault();
                     const btn = document.getElementById('bk-submit-btn');
                     const selectedHosp = hospSelect.value;
-                    const opt = hospSelect.options[hospSelect.selectedIndex];
-                    const selectedFee = Number(opt?.dataset.fee || defaultFee);
+                    const { visitType, activeFee: selectedFee } = getActiveBookingFee();
 
                     try {
                         btn.disabled = true;
@@ -754,6 +812,7 @@
                             patientPhone: document.getElementById('bk-phone').value.trim(),
                             patientEmail: document.getElementById('bk-email').value.trim(),
                             symptomsDescription: document.getElementById('bk-symptoms').value.trim(),
+                            visitType,
                             consultationFee: selectedFee,
                         });
 

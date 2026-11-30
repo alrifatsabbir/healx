@@ -1,4 +1,5 @@
 import Doctor from '../models/Doctor.js';
+import { compareDoctorsByHierarchy, computeDefaultFollowUpFee } from '../utils/doctorUtils.js';
 
 // Comprehensive Medical Specialist Knowledge Base with Weighted Keyword Scoring & Direct Filter Slugs
 const SPECIALTY_KNOWLEDGE = [
@@ -625,7 +626,8 @@ export async function processBotMessage({ message, history = [] }) {
             const searchKeyword = suggestedSpecialty.split('&')[0].trim();
             const baseQuery = {
                 specialty: { $regex: new RegExp(searchKeyword, 'i') },
-                isApproved: true,
+                isVerified: true,
+                verificationStatus: 'approved',
             };
 
             let docs = [];
@@ -641,26 +643,30 @@ export async function processBotMessage({ message, history = [] }) {
                         { hospital: locRegex }
                     ]
                 })
-                .select('name username specialty degrees hospital rating totalReviews chambers avatar photoUrl')
-                .limit(3)
+                .select('name username specialty designation experienceYears degrees hospital rating totalReviews chambers avatar photoUrl')
                 .lean();
             }
 
             if (docs.length === 0) {
                 docs = await Doctor.find(baseQuery)
-                    .select('name username specialty degrees hospital rating totalReviews chambers avatar photoUrl')
-                    .limit(3)
+                    .select('name username specialty designation experienceYears degrees hospital rating totalReviews chambers avatar photoUrl')
                     .lean();
             }
 
+            docs.sort(compareDoctorsByHierarchy);
+            docs = docs.slice(0, 3);
+
             matchingDoctors = docs.map((d) => {
                 const primaryChamber = (d.chambers && d.chambers.length > 0) ? d.chambers[0] : {};
+                const initFee = primaryChamber.fee || 1000;
+                const fuFee = primaryChamber.followUpFee ?? computeDefaultFollowUpFee(initFee);
                 return {
                     name: d.name,
                     username: d.username,
                     specialty: d.specialty,
+                    designation: d.designation || '',
                     hospital: d.hospital || primaryChamber.hospitalName || 'Top Tier Specialized Medical Center',
-                    fee: primaryChamber.fee ? `৳${primaryChamber.fee}` : '৳1,000',
+                    fee: `৳${initFee} (Follow-up: ৳${fuFee})`,
                     location: primaryChamber.city || primaryChamber.district || 'Dhaka',
                     rating: d.rating ? d.rating.toFixed(1) : '5.0',
                     avatar: d.photoUrl || d.avatar || '',

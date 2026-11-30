@@ -4,6 +4,11 @@ import User from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { sendDoctorApprovalStatusEmail } from '../config/mailer.js';
 import { compressAndUploadToWebP } from '../utils/imageCompressor.js';
+import {
+    compareDoctorsByHierarchy,
+    normalizeChamberFees,
+    normalizeDoctorRecord,
+} from '../utils/doctorUtils.js';
 
 const doctor = new Hono();
 
@@ -13,7 +18,7 @@ function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// GET /api/doctors - Search & filter doctors
+// GET /api/doctors - Search & filter doctors (Sorted by Professor > Assoc. Prof > Asst. Prof > Consultant > Experience)
 doctor.get('/', async (c) => {
     try {
         const {
@@ -23,7 +28,10 @@ doctor.get('/', async (c) => {
             city,
             minFee,
             maxFee,
-            sortBy = 'rating',
+            minFollowUpFee,
+            maxFollowUpFee,
+            followUpRange,
+            sortBy = 'recommended',
             page = '1',
             limit = '20',
         } = c.req.query();
@@ -31,12 +39,13 @@ doctor.get('/', async (c) => {
         // Public directory ONLY exposes verified doctors
         const filter = { isVerified: true, verificationStatus: 'approved' };
 
-        // Free-text search on name, specialty, or degrees (SEC-12 ReDoS Protected)
+        // Free-text search on name, specialty, designation, or degrees (SEC-12 ReDoS Protected)
         if (q && q.trim()) {
             const regex = new RegExp(escapeRegex(q.trim()), 'i');
             filter.$or = [
                 { name: regex },
                 { specialty: regex },
+                { designation: regex },
                 { degrees: regex },
                 { 'chambers.hospitalName': regex },
                 { 'chambers.city': regex },
@@ -56,33 +65,79 @@ doctor.get('/', async (c) => {
             filter['chambers.city'] = new RegExp(escapeRegex(city.trim()), 'i');
         }
 
-        // Fee range filter
+        // Initial consultation fee range filter
         if (minFee || maxFee) {
             filter['chambers.fee'] = {};
             if (minFee) filter['chambers.fee'].$gte = Number(minFee);
             if (maxFee) filter['chambers.fee'].$lte = Number(maxFee);
         }
 
-        // Sorting options
-        let sortOption = { rating: -1, totalReviews: -1 };
-        if (sortBy === 'fee_asc') sortOption = { 'chambers.fee': 1 };
-        if (sortBy === 'fee_desc') sortOption = { 'chambers.fee': -1 };
-        if (sortBy === 'experience') sortOption = { experienceYears: -1 };
-        if (sortBy === 'newest') sortOption = { createdAt: -1 };
+        const rawDoctors = await Doctor.find(filter)
+            .select('-bmdcCertImageUrl -govtIdImageUrl -degreeCertImageUrl -email -phone -dateOfBirth')
+            .lean();
 
+        let processed = rawDoctors.map(normalizeDoctorRecord);
+
+        // Follow-up / Report check fee filter (within 1 month / 30 days)
+        if (minFollowUpFee || maxFollowUpFee || (followUpRange && followUpRange !== 'all')) {
+            processed = processed.filter((doc) => {
+                const chambers = doc.chambers || [];
+                const minFu = chambers.length
+                    ? Math.min(...chambers.map((ch) => Number(ch.followUpFee ?? 0)))
+                    : 500;
+                const minInit = chambers.length
+                    ? Math.min(...chambers.map((ch) => Number(ch.fee ?? 1000)))
+                    : 1000;
+
+                if (minFollowUpFee && minFu < Number(minFollowUpFee)) return false;
+                if (maxFollowUpFee && minFu > Number(maxFollowUpFee)) return false;
+                if (followUpRange === 'under_500' && minFu >= 500) return false;
+                if (followUpRange === '500_800' && (minFu < 500 || minFu > 800)) return false;
+                if (followUpRange === 'above_800' && minFu <= 800) return false;
+                if (followUpRange === 'half_or_less' && minFu > minInit * 0.5) return false;
+                return true;
+            });
+        }
+
+        // Sorting options: default maintains Clinical Hierarchy (Professor > Assoc. Prof > Asst. Prof > Consultant > Experience)
+        if (sortBy === 'fee_asc') {
+            processed.sort((a, b) => {
+                const fa = a.chambers.length ? Math.min(...a.chambers.map((ch) => ch.fee || 1000)) : 1000;
+                const fb = b.chambers.length ? Math.min(...b.chambers.map((ch) => ch.fee || 1000)) : 1000;
+                return fa - fb || compareDoctorsByHierarchy(a, b);
+            });
+        } else if (sortBy === 'fee_desc') {
+            processed.sort((a, b) => {
+                const fa = a.chambers.length ? Math.min(...a.chambers.map((ch) => ch.fee || 1000)) : 1000;
+                const fb = b.chambers.length ? Math.min(...b.chambers.map((ch) => ch.fee || 1000)) : 1000;
+                return fb - fa || compareDoctorsByHierarchy(a, b);
+            });
+        } else if (sortBy === 'followup_asc') {
+            processed.sort((a, b) => {
+                const fa = a.chambers.length ? Math.min(...a.chambers.map((ch) => ch.followUpFee ?? 500)) : 500;
+                const fb = b.chambers.length ? Math.min(...b.chambers.map((ch) => ch.followUpFee ?? 500)) : 500;
+                return fa - fb || compareDoctorsByHierarchy(a, b);
+            });
+        } else if (sortBy === 'experience') {
+            processed.sort((a, b) => (Number(b.experienceYears) || 0) - (Number(a.experienceYears) || 0) || compareDoctorsByHierarchy(a, b));
+        } else if (sortBy === 'rating') {
+            processed.sort((a, b) => {
+                const ra = (a.totalReviews > 0 ? Number(a.rating) : 0) || 0;
+                const rb = (b.totalReviews > 0 ? Number(b.rating) : 0) || 0;
+                return rb - ra || compareDoctorsByHierarchy(a, b);
+            });
+        } else if (sortBy === 'newest') {
+            processed.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        } else {
+            // 'recommended' / 'hierarchy': strict clinical seniority hierarchy + experience
+            processed.sort(compareDoctorsByHierarchy);
+        }
+
+        const total = processed.length;
         const pageNum = Math.max(1, parseInt(page, 10));
         const limitNum = Math.max(1, parseInt(limit, 10));
         const skip = (pageNum - 1) * limitNum;
-
-        const [doctors, total] = await Promise.all([
-            Doctor.find(filter)
-                .select('-bmdcCertImageUrl -govtIdImageUrl -degreeCertImageUrl -email -phone -dateOfBirth')
-                .sort(sortOption)
-                .skip(skip)
-                .limit(limitNum)
-                .lean(),
-            Doctor.countDocuments(filter),
-        ]);
+        const doctors = processed.slice(skip, skip + limitNum);
 
         return c.json({
             success: true,
@@ -143,7 +198,7 @@ doctor.put('/me/profile', requireAuth, requireRole('doctor', 'admin'), async (c)
         if (experienceYears !== undefined) doc.experienceYears = Number(experienceYears);
         if (about !== undefined) doc.about = about;
         if (Array.isArray(degrees)) doc.degrees = degrees;
-        if (Array.isArray(chambers)) doc.chambers = chambers;
+        if (Array.isArray(chambers)) doc.chambers = chambers.map(normalizeChamberFees);
 
         if (profileImage) {
             const url = await compressAndUploadToWebP(profileImage, {

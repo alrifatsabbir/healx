@@ -14,6 +14,7 @@ import {
     sendPasswordChangedEmail,
 } from '../config/mailer.js';
 import { compressAndUploadToWebP } from '../utils/imageCompressor.js';
+import { computeDefaultFollowUpFee } from '../utils/doctorUtils.js';
 
 const auth = new Hono();
 const JWT_SECRET = ACTIVE_JWT_SECRET;
@@ -440,12 +441,18 @@ auth.post('/doctor/step-2', async (c) => {
         if (chamberDetails && Array.isArray(chamberDetails) && chamberDetails.length > 0) {
             chambers.push(...chamberDetails);
         } else if (chamberOrHospital) {
+            const initFee = Number(body.chamberFee) || 1000;
+            const fuFee = body.chamberFollowUpFee !== undefined && body.chamberFollowUpFee !== ''
+                ? Math.max(0, Number(body.chamberFollowUpFee))
+                : computeDefaultFollowUpFee(initFee);
             chambers.push({
                 hospitalName: chamberOrHospital,
                 address: body.chamberAddress || 'Main Branch',
                 city: body.chamberCity || 'Dhaka',
                 district: body.chamberDistrict || 'Dhaka',
-                fee: Number(body.chamberFee) || 1000,
+                fee: initFee,
+                followUpFee: fuFee,
+                followUpWindowDays: Number(body.followUpWindowDays) || 30,
                 visitingDays: body.visitingDays || ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'],
                 visitingHours: body.visitingHours || '5:00 PM - 9:00 PM',
                 slots: body.slots || ['05:00 PM', '05:30 PM', '06:00 PM', '06:30 PM'],

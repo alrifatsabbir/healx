@@ -343,21 +343,45 @@
                             </div>
                         </div>
 
-                        <!-- Fee Range Filter -->
+                        <!-- Fee Range Filter (1st Consultation) -->
                         <div class="pt-3 border-t border-[#edf2ef]">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-[#798e88] mb-2.5">Consultation Fee</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-[#798e88] mb-2.5">1st Visit Consultation Fee</h3>
                             <div class="space-y-2 text-xs sm:text-sm text-[#35524c]">
                                 <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
                                     <input type="radio" name="fee_range" value="all" checked class="text-[#0e927f] focus:ring-[#0e927f]"> Any Fee
                                 </label>
                                 <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
-                                    <input type="radio" name="fee_range" value="under_1000" class="text-[#0e927f] focus:ring-[#0e927f]"> Under ৳1000
+                                    <input type="radio" name="fee_range" value="under_1000" class="text-[#0e927f] focus:ring-[#0e927f]"> Under ৳1,000
                                 </label>
                                 <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
-                                    <input type="radio" name="fee_range" value="1000_1500" class="text-[#0e927f] focus:ring-[#0e927f]"> ৳1000 - ৳1500
+                                    <input type="radio" name="fee_range" value="1000_1500" class="text-[#0e927f] focus:ring-[#0e927f]"> ৳1,000 - ৳1,500
                                 </label>
                                 <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
-                                    <input type="radio" name="fee_range" value="above_1500" class="text-[#0e927f] focus:ring-[#0e927f]"> ৳1500 &amp; Above
+                                    <input type="radio" name="fee_range" value="above_1500" class="text-[#0e927f] focus:ring-[#0e927f]"> ৳1,500 &amp; Above
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Follow-up / Report Check Fee Filter (Within 30 Days) -->
+                        <div class="pt-3 border-t border-[#edf2ef]">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-[#798e88]">Follow-up Fee</h3>
+                            </div>
+                            <div class="space-y-2 text-xs sm:text-sm text-[#35524c]">
+                                <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
+                                    <input type="radio" name="followup_fee_range" value="all" checked class="text-[#0e927f] focus:ring-[#0e927f]"> Any Follow-up Fee
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
+                                    <input type="radio" name="followup_fee_range" value="under_500" class="text-[#0e927f] focus:ring-[#0e927f]"> Under ৳500
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
+                                    <input type="radio" name="followup_fee_range" value="500_800" class="text-[#0e927f] focus:ring-[#0e927f]"> ৳500 - ৳800
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
+                                    <input type="radio" name="followup_fee_range" value="above_800" class="text-[#0e927f] focus:ring-[#0e927f]"> ৳800 &amp; Above
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#0e927f] transition-colors">
+                                    <input type="radio" name="followup_fee_range" value="half_or_less" class="text-[#0e927f] focus:ring-[#0e927f]"> ≤ 50% of 1st Visit
                                 </label>
                             </div>
                         </div>
@@ -399,10 +423,11 @@
                             <div class="flex items-center gap-2 text-sm flex-shrink-0">
                                 <span class="text-[#798e88]">Sort by:</span>
                                 <select id="sort-select" class="border border-[#d7dfdb] bg-white rounded-lg px-3 py-1.5 text-xs text-[#082c2a] outline-none font-semibold cursor-pointer">
-                                    <option value="recommended">Recommended</option>
-                                    <option value="rating">Highest Rated</option>
+                                    <option value="recommended" selected>Hierarchy (Prof. → Senior → Exp)</option>
                                     <option value="experience">Most Experienced</option>
-                                    <option value="fee_low">Lowest Fee</option>
+                                    <option value="rating">Highest Rated</option>
+                                    <option value="fee_low">Lowest 1st Visit Fee</option>
+                                    <option value="followup_low">Lowest Follow-up / Report Fee</option>
                                 </select>
                             </div>
                         </div>
@@ -561,6 +586,12 @@
     <script type="module">
         import api from './js/api.js';
         import { CONFIG, getAppPath } from './js/config.js';
+        import {
+            getChamberFees,
+            getDoctorMinFees,
+            getDoctorHierarchyRank,
+            compareDoctorsByHierarchy,
+        } from './js/doctor-helpers.js';
         import './js/auth.js';
 
         let allDoctors = [];
@@ -707,6 +738,7 @@
 
             // Selected Radio & Checkbox Filters
             const selectedFee = document.querySelector('input[name="fee_range"]:checked')?.value || 'all';
+            const selectedFollowUpFee = document.querySelector('input[name="followup_fee_range"]:checked')?.value || 'all';
             const selectedRating = document.querySelector('input[name="min_rating"]:checked')?.value || 'all';
             const checkedGenders = Array.from(document.querySelectorAll('input[name="gender"]:checked')).map(cb => cb.value.toLowerCase());
             const checkedAvailabilities = Array.from(document.querySelectorAll('input[name="availability"]:checked')).map(cb => cb.value.toLowerCase());
@@ -819,28 +851,37 @@
                     if (docR < minR) return false;
                 }
 
-                // 7. Fee filter
+                // 7. Initial Consultation Fee filter
                 if (selectedFee !== 'all') {
-                    const minFee = (d.chambers && d.chambers.length > 0)
-                        ? Math.min(...d.chambers.map(c => c.fee || 1000))
-                        : 1000;
-
+                    const { minFee } = getDoctorMinFees(d);
                     if (selectedFee === 'under_1000' && minFee >= 1000) return false;
                     if (selectedFee === '1000_1500' && (minFee < 1000 || minFee > 1500)) return false;
                     if (selectedFee === 'above_1500' && minFee <= 1500) return false;
                 }
 
+                // 8. Follow-up / Report Check Fee filter (Within 30 Days)
+                if (selectedFollowUpFee !== 'all') {
+                    const { minFee, minFollowUpFee } = getDoctorMinFees(d);
+                    if (selectedFollowUpFee === 'under_500' && minFollowUpFee >= 500) return false;
+                    if (selectedFollowUpFee === '500_800' && (minFollowUpFee < 500 || minFollowUpFee > 800)) return false;
+                    if (selectedFollowUpFee === 'above_800' && minFollowUpFee <= 800) return false;
+                    if (selectedFollowUpFee === 'half_or_less' && minFollowUpFee > minFee * 0.5) return false;
+                }
+
                 return true;
             });
 
-            // Sorting
-            if (sortMode === 'rating') {
-                list.sort((a, b) => ((b.totalReviews > 0 ? b.rating : 0) || 0) - ((a.totalReviews > 0 ? a.rating : 0) || 0));
+            // Sorting: Default maintains Clinical Hierarchy (Professor > Assoc. Prof > Asst. Prof > Consultant > Experience)
+            if (sortMode === 'recommended') {
+                list.sort(compareDoctorsByHierarchy);
+            } else if (sortMode === 'rating') {
+                list.sort((a, b) => (((b.totalReviews > 0 ? b.rating : 0) || 0) - ((a.totalReviews > 0 ? a.rating : 0) || 0)) || compareDoctorsByHierarchy(a, b));
             } else if (sortMode === 'experience') {
-                list.sort((a, b) => (b.experienceYears || 0) - (a.experienceYears || 0));
+                list.sort((a, b) => ((b.experienceYears || 0) - (a.experienceYears || 0)) || compareDoctorsByHierarchy(a, b));
             } else if (sortMode === 'fee_low') {
-                const getFee = doc => (doc.chambers && doc.chambers.length > 0) ? Math.min(...doc.chambers.map(c => c.fee || 1000)) : 1000;
-                list.sort((a, b) => getFee(a) - getFee(b));
+                list.sort((a, b) => (getDoctorMinFees(a).minFee - getDoctorMinFees(b).minFee) || compareDoctorsByHierarchy(a, b));
+            } else if (sortMode === 'followup_low') {
+                list.sort((a, b) => (getDoctorMinFees(a).minFollowUpFee - getDoctorMinFees(b).minFollowUpFee) || compareDoctorsByHierarchy(a, b));
             }
 
             // Update counter
@@ -874,10 +915,14 @@
 
             renderPagination(list.length, totalPages);
 
+            const showFollowUpPrice = selectedFollowUpFee !== 'all' || sortMode === 'followup_low';
+
             grid.innerHTML = pageDoctors.map(d => {
                 const primaryChamber = (d.chambers && d.chambers.length > 0) ? d.chambers[0] : {};
                 const profileUrl = CONFIG.PROFILE_PAGES.DOCTOR(d.username);
-                const feeDisplay = primaryChamber.fee ? `৳${primaryChamber.fee}` : '৳1,200';
+                const { fee: initialFee, followUpFee, followUpWindowDays } = getChamberFees(primaryChamber);
+                const feeDisplay = `৳${initialFee.toLocaleString('en-US')}`;
+                const followUpDisplay = followUpFee === 0 ? 'FREE' : `৳${followUpFee.toLocaleString('en-US')}`;
                 const hospitalDisplay = primaryChamber.hospitalName || d.currentWorkplace || 'Specialized Clinic';
                 const locDisplay = primaryChamber.city ? `${primaryChamber.city}, ${primaryChamber.district || 'Bangladesh'}` : (primaryChamber.district || 'Dhaka, Bangladesh');
                 
@@ -932,13 +977,20 @@
                         </div>
                     </div>
 
-                    <!-- Action Row: View Profile CTA & Consultation Fee -->
+                    <!-- Action Row: View Profile CTA & Consultation Fee (switches cleanly to Follow-up fee when filtered) -->
                     <div class="pt-4 px-1 flex items-center justify-between gap-3 border-t border-[#E5EBE8] mt-3">
                         <a href="${profileUrl}" target="_blank" class="flex-1 py-2.5 px-4 bg-[#92F07F] hover:bg-[#92F07A] active:scale-[0.98] text-xs font-bold rounded-xl transition-all text-center flex items-center justify-center gap-1 shadow-2xs text-[#082C2A]">
                             <span>View Profile</span>
                             <span class="text-[11px]">→</span>
                         </a>
-                        <span class="text-sm font-extrabold text-[#082C2A] flex-shrink-0">${feeDisplay}</span>
+                        ${showFollowUpPrice ? `
+                            <div class="text-right flex-shrink-0 leading-tight">
+                                <span class="block text-[10px] font-bold text-[#0E927F]">Follow-up (≤${followUpWindowDays}d)</span>
+                                <span class="text-sm font-extrabold text-[#082C2A]">${followUpDisplay}</span>
+                            </div>
+                        ` : `
+                            <span class="text-sm font-extrabold text-[#082C2A] flex-shrink-0">${feeDisplay}</span>
+                        `}
                     </div>
 
                 </div>
@@ -1136,7 +1188,7 @@
             });
         });
 
-        document.querySelectorAll('input[name="fee_range"], input[name="min_rating"], input[name="gender"], input[name="availability"]').forEach(el => {
+        document.querySelectorAll('input[name="fee_range"], input[name="followup_fee_range"], input[name="min_rating"], input[name="gender"], input[name="availability"]').forEach(el => {
             el.addEventListener('change', () => { currentPage = 1; renderDoctors(); });
         });
 
@@ -1149,6 +1201,8 @@
             document.querySelectorAll('input[name="availability"]').forEach(cb => { cb.checked = false; });
             const defaultFee = document.querySelector('input[name="fee_range"][value="all"]');
             if (defaultFee) defaultFee.checked = true;
+            const defaultFollowUp = document.querySelector('input[name="followup_fee_range"][value="all"]');
+            if (defaultFollowUp) defaultFollowUp.checked = true;
             const defaultRating = document.querySelector('input[name="min_rating"][value="all"]');
             if (defaultRating) defaultRating.checked = true;
             currentPage = 1;

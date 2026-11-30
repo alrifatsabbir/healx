@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { computeDefaultFollowUpFee, getDoctorHierarchyRank } from '../utils/doctorUtils.js';
 
 const chamberSchema = new mongoose.Schema({
     hospitalName: {
@@ -23,6 +24,16 @@ const chamberSchema = new mongoose.Schema({
         type: Number,
         required: true,
         default: 1000,
+    },
+    followUpFee: {
+        type: Number,
+        min: 0,
+    },
+    followUpWindowDays: {
+        type: Number,
+        default: 30,
+        min: 1,
+        max: 90,
     },
     visitingDays: [{
         type: String,
@@ -176,8 +187,27 @@ const doctorSchema = new mongoose.Schema({
         enum: ['Male', 'Female', 'Other'],
         default: 'Male',
     },
+    hierarchyRank: {
+        type: Number,
+        default: 7,
+        index: true,
+    },
 }, {
     timestamps: true,
+});
+
+doctorSchema.pre('save', function () {
+    this.hierarchyRank = getDoctorHierarchyRank(this).tier;
+    if (Array.isArray(this.chambers)) {
+        for (const ch of this.chambers) {
+            if (ch.followUpFee === undefined || ch.followUpFee === null) {
+                ch.followUpFee = computeDefaultFollowUpFee(ch.fee);
+            }
+            if (!ch.followUpWindowDays) {
+                ch.followUpWindowDays = 30;
+            }
+        }
+    }
 });
 
 doctorSchema.index({

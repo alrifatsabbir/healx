@@ -76,6 +76,11 @@ const appointmentSchema = new mongoose.Schema({
         required: true,
         default: 1000,
     },
+    visitType: {
+        type: String,
+        enum: ['initial', 'followup'],
+        default: 'initial',
+    },
     paymentStatus: {
         type: String,
         enum: ['pending', 'paid', 'cash_at_chamber'],

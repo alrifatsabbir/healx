@@ -7,6 +7,7 @@ import {
     sendDoctorNewBookingEmail,
     sendAppointmentStatusEmail,
 } from '../config/mailer.js';
+import { computeDefaultFollowUpFee } from '../utils/doctorUtils.js';
 
 const appointment = new Hono();
 
@@ -32,6 +33,7 @@ appointment.post('/book', async (c) => {
             symptomsDescription,
             prescriptionUrl,
             consultationFee,
+            visitType = 'initial',
         } = body;
 
         if (!doctorId || !appointmentDate || !timeSlot || !patientName || !patientPhone) {
@@ -58,6 +60,15 @@ appointment.post('/book', async (c) => {
         }
 
         const bookingRef = generateBookingRef();
+        const normalizedVisitType = visitType === 'followup' ? 'followup' : 'initial';
+        const matchedChamber = (doctor.chambers || []).find(
+            (ch) => hospitalName && ch.hospitalName?.toLowerCase() === hospitalName.toLowerCase()
+        ) || doctor.chambers?.[0];
+        const baseInitialFee = matchedChamber?.fee || 1000;
+        const baseFollowUpFee = matchedChamber?.followUpFee ?? computeDefaultFollowUpFee(baseInitialFee);
+        const authoritativeFee = normalizedVisitType === 'followup'
+            ? baseFollowUpFee
+            : (matchedChamber ? baseInitialFee : (Number(consultationFee) || baseInitialFee));
 
         const newAppointment = await Appointment.create({
             bookingRef,
@@ -76,7 +87,8 @@ appointment.post('/book', async (c) => {
             patientGender,
             symptomsDescription: symptomsDescription || '',
             prescriptionUrl: prescriptionUrl || '',
-            consultationFee: consultationFee || (doctor.chambers[0]?.fee || 1000),
+            visitType: normalizedVisitType,
+            consultationFee: authoritativeFee,
             status: 'pending',
         });
 

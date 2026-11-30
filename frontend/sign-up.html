@@ -286,8 +286,26 @@
                             <input type="text" id="doc-hospital" required placeholder="e.g. Evercare Hospital Dhaka" class="w-full px-4 py-3 rounded-xl border border-[#d7dfdb] bg-[#f8fbf9] text-sm text-[#082c2a] focus:bg-white focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-[#082c2a] mb-1.5">Consultation Fee (BDT) *</label>
+                            <label class="block text-xs font-bold text-[#082c2a] mb-1.5">Academic Rank / Designation *</label>
+                            <select id="doc-designation" required class="w-full px-4 py-3 rounded-xl border border-[#d7dfdb] bg-[#f8fbf9] text-sm text-[#082c2a] focus:bg-white focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all cursor-pointer">
+                                <option value="Professor">Professor</option>
+                                <option value="Associate Professor">Associate Professor</option>
+                                <option value="Assistant Professor">Assistant Professor</option>
+                                <option value="Senior Consultant">Senior Consultant</option>
+                                <option value="Consultant Specialist" selected>Consultant Specialist</option>
+                                <option value="Registrar / Medical Officer">Registrar / Medical Officer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-[#082c2a] mb-1.5">1st Visit Consultation Fee (BDT) *</label>
                             <input type="number" id="doc-fee" required min="300" max="5000" placeholder="1000" class="w-full px-4 py-3 rounded-xl border border-[#d7dfdb] bg-[#f8fbf9] text-sm text-[#082c2a] focus:bg-white focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#082c2a] mb-1.5">Follow-up / Report Fee (≤30 Days)</label>
+                            <input type="number" id="doc-followup-fee" min="0" max="5000" placeholder="500 (≤ 50% of 1st visit)" class="w-full px-4 py-3 rounded-xl border border-[#d7dfdb] bg-[#f8fbf9] text-sm text-[#082c2a] focus:bg-white focus:border-[#0e927f] focus:ring-2 focus:ring-[#0e927f]/20 outline-none transition-all">
                         </div>
                     </div>
 
@@ -666,7 +684,9 @@
             const bmdcNumber = document.getElementById('doc-bmdc').value.trim();
             const specialty = document.getElementById('doc-specialty').value;
             const chamberOrHospital = document.getElementById('doc-hospital').value.trim();
+            const designation = document.getElementById('doc-designation')?.value || 'Consultant Specialist';
             const chamberFee = document.getElementById('doc-fee').value;
+            const chamberFollowUpFee = document.getElementById('doc-followup-fee')?.value;
             const password = document.getElementById('doc-password').value;
             const confirmPassword = document.getElementById('doc-confirm-password').value;
             const btn = document.getElementById('doc-step2-btn');
@@ -703,8 +723,10 @@
                     stepToken: currentStepToken,
                     bmdcNumber,
                     specialty,
+                    designation,
                     chamberOrHospital,
                     chamberFee,
+                    chamberFollowUpFee,
                     profileImage,
                     bmdcCertImage,
                     govtIdType,
